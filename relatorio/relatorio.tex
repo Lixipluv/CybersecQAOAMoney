@@ -10,6 +10,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{longtable}
 \usepackage{multirow}
 \usepackage{float}
 \usepackage[font=small,labelfont=bf]{caption}
@@ -118,6 +119,115 @@ Os dados numéricos de \code{instancia.json} são \textbf{sintéticos e ilustrat
 controle--tática seguem o artigo~\cite{sbseg}, mas custos, eficácias, adesões, ativos e pesos não foram levantados
 em uma organização real. Os resultados descrevem o comportamento do algoritmo sobre essa base, não o risco de uma
 instituição concreta.
+
+%==========================================================================
+\section{Trabalhos relacionados}
+\label{sec:relacionados}
+%==========================================================================
+
+\subsection{Inspiração}
+Este trabalho foi inspirado diretamente em dois artigos do mesmo grupo de pesquisa do Instituto Militar de Engenharia,
+apresentados no material da disciplina:
+\begin{itemize}
+\item \textbf{Nascimento \textit{et al.}~\cite{sbseg} (SBSeg 2026)} formulam a seleção de controles CIS v8 como uma
+mochila 0--1. Definem o valor multicritério $R_i$ (eficácia ajustada pela adesão humana, cobertura de táticas ATT\&CK,
+prioridade e criticidade dos ativos, impacto operacional), os critérios de aceitabilidade $V_{\min}$ e $A_{\min}$, a
+codificação QUBO com folga binária e o Hamiltoniano de Ising, e sugerem $\rho>\sum_iR_i$. O estudo para,
+deliberadamente, antes da implementação.
+\item \textbf{Santos \textit{et al.}~\cite{lanano} (IEEE LANANO 2026)} implementam essa formulação de ponta a ponta com
+um conjunto de dados de evidência pública (CIS/MITRE, publicado no Kaggle) e executam o QAOA no AerSimulator, no
+emulador FakeKingston e no processador real \code{ibm\_kingston}. Mostram que a qualidade da \emph{decisão} resiste
+mais que a fidelidade da \emph{codificação}: estados QUBO-factíveis são observados até 50 qubits e decisões factíveis
+até 70 qubits.
+\end{itemize}
+Do primeiro artigo herdamos a formulação completa: equações, mapeamento controle--tática e critérios de
+aceitabilidade. Do segundo, o protocolo experimental: comparação entre ambientes, distinção entre métricas de decisão e
+de codificação, referência clássica exata como verdade de campo e a recusa explícita de alegar vantagem quântica. O
+enunciado do exercício (tema 13 da Tabela~1, alocação de recursos de cibersegurança, ODS~16) completou o enquadramento.
+
+\subsection{Otimização de investimentos em cibersegurança}
+Gordon e Loeb~\cite{gordon} modelam o investimento ótimo em segurança da informação equilibrando perda esperada e custo
+das medidas. Fielder \textit{et al.}~\cite{fielder} comparam abordagens de apoio à decisão para escolher controles sob
+orçamento, e Sawik~\cite{sawik} propõe um modelo linear para investimentos em cibersegurança em cadeias de suprimento da
+Indústria~4.0. Os CIS Controls~\cite{cis} fornecem o catálogo de controles e o MITRE ATT\&CK~\cite{attack}, a taxonomia
+de táticas usada para medir cobertura. Esses trabalhos usam otimização clássica; aqui, a mesma decisão serve de caso de
+teste para otimização quântica.
+
+\subsection{QUBO, QAOA e restrições}
+Lucas~\cite{lucas} e Glover \textit{et al.}~\cite{glover} sistematizam a tradução de problemas NP para Ising e QUBO,
+incluindo a mochila com folga e penalidade, que é exatamente a construção usada aqui. O QAOA~\cite{farhi} alterna
+Hamiltonianos de custo e de mistura com parâmetros otimizados classicamente. Para problemas com restrições,
+Hadfield \textit{et al.}~\cite{hadfield} propõem mixers que preservam a factibilidade, Bärtschi e
+Eidenbenz~\cite{grover} os mixers de Grover, e Montañez-Barrera \textit{et al.}~\cite{unbalanced} a penalização
+desbalanceada, que codifica desigualdades sem variáveis de folga. Guney \textit{et al.}~\cite{guney} caracterizam o
+efeito do parâmetro de penalidade em mochilas múltiplas, e Giraldo-Osorio \textit{et al.}~\cite{giraldo} aplicam VQE e
+QAOA à alocação de recursos em ambientes de nuvem e borda. Variantes como CVaR~\cite{cvar}, warm start~\cite{warm},
+RQAOA~\cite{rqaoa} e QIRO~\cite{qiro} foram avaliadas como experimentos complementares (Apêndice~\ref{ap:extras}).
+
+\subsection{Diferenças em relação aos trabalhos de referência}
+A Tabela~\ref{tab:diferencas} resume o que este trabalho mantém e o que muda em relação aos dois artigos de inspiração.
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.3cm}
+>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\caption{Comparação entre os artigos de referência e este trabalho.}\label{tab:diferencas}\\
+\toprule
+Aspecto & SBSeg 2026~\cite{sbseg} & LANANO 2026~\cite{lanano} & Este trabalho\\
+\midrule
+\endfirsthead
+\toprule
+Aspecto & SBSeg 2026~\cite{sbseg} & LANANO 2026~\cite{lanano} & Este trabalho\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Objetivo & Formular o problema e o Hamiltoniano & Executar a formulação em simulador, emulador e QPU &
+Exercício OQA: crescimento, $p$, ruído, utilidade e ODS~16\\
+Implementação & Não (para antes) & Qiskit; Aer, FakeKingston e \code{ibm\_kingston} & NumPy + Qiskit/Aer\\
+Dados & Parâmetros organizacionais genéricos & Evidência pública CIS/MITRE (Kaggle); custos CIS IG1 em US\$ rateados &
+Sintéticos ilustrativos (\code{instancia.json}); custos em unidades inteiras\\
+Controles & CIS-1, 2, 4, 5, 7, 9, 10 & Os mesmos 7; 15 salvaguardas (20 qubits) e réplicas até 156 qubits &
+Os mesmos 7, em prefixos de 3 a 7; 8 e 10 controles sintéticos no estudo de redução\\
+Valor $R_i$ & $\alpha\tilde e_i+\beta a_i+\gamma w_i+\delta(1-f_i)$, pesos definidos pela organização &
+Especializado: $R_i=a_i$ ($\alpha=\gamma=\delta=0$, $\beta=1$), $q_k=1$ &
+Forma completa com pesos 0,25; $q_k\in[0{,}5;\,1]$; criticidade com dependências ($\eta=0{,}4$) e exposição\\
+Aceitabilidade & $V_{\min}$ e $A_{\min}$ definidos pela organização & Avaliada após a decodificação; limiares não fixados &
+Avaliada após a decodificação, com $V_{\min}=1{,}0$ e $A_{\min}=0{,}6$\\
+Orçamento & $B$ genérico & $B=19$ unidades (US\$ 1.950) & $B=\lfloor0{,}45\sum_ic_i\rfloor$ ($B=8$ com 7 controles)\\
+Qubits (7 controles) & $n+M$ & 12 (7 + 5) & 11 (7 + 4)\\
+Ótimo (7 controles) & --- & CIS-1, 2, 7, 9, 10; $V^\ast=1{,}2222$ & CIS-1, 2, 10; $V^\ast=1{,}8557$\\
+Penalidade $\rho$ & $\rho>\sum_iR_i$ & Não informada & $\rho=1+\sum_iR_i$ (5,162)\\
+Normalização de $H_C$ & --- & Não relatada & $H_C/\max|E|$ no circuito\\
+Otimizador & --- & Clássico, não especificado (227 avaliações em 12 qubits) & COBYLA, 2 inícios $\times$ 150 avaliações,
+3 sementes\\
+Profundidade $p$ & --- & 1 & 1, 2 e 3\\
+Ambiente ideal & --- & AerSimulator; 1024 e 4096 shots & Statevector NumPy validado contra o Qiskit; 2048 shots\\
+Ambiente com ruído & --- & FakeKingston (Heron r2, CZ, ruído de calibração) & Modelo sintético (despolarizante
+0,1\%/1\%, leitura 2\%); acoplamento linear, CX\\
+Hardware real & --- & \code{ibm\_kingston}, 12 a 156 qubits & Não utilizado\\
+Crescimento & --- & Ângulos de 20 qubits transferidos sem reotimizar; 1 job por tamanho & Reotimização em cada
+instância; 3 sementes por configuração\\
+Transpilação & --- & Topologia heavy-hex, nível 2 & Topologia linear, nível 1\\
+Métrica $P_{\mathrm{opt}}$ & --- & Bitstring ótima completa (decisão e folga) & $\Popt$: decisão ótima com qualquer
+folga; $\Pgs$ equivale ao $P_{\mathrm{opt}}$ de~\cite{lanano}\\
+Extensões & --- & --- & Referência uniforme, critério de utilidade, CVaR, warm start, mixer de Grover, presolve
+certificado, RQAOA e QIRO\\
+\end{longtable}
+}
+
+\paragraph{Consequências.} A formulação é a mesma, mas a instância e o protocolo diferem; por isso os números deste
+relatório não devem ser comparados um a um com os de~\cite{lanano}. Para conferir a equivalência das fórmulas, a função
+de valor do código foi configurada com a especialização daquele artigo ($\alpha=\gamma=\delta=0$, $\beta=1$, $q_k=1$):
+o portfólio ótimo publicado (CIS-1, 2, 7, 9, 10) obtém exatamente $V=1{,}2222$ e cobertura $A=0{,}6667$, os mesmos
+valores do artigo. A nomenclatura também difere: o $P_{\mathrm{opt}}$ de~\cite{lanano} corresponde ao $\Pgs$ deste
+relatório. Com esse alinhamento, os valores ficam próximos: $\Pgs=0{,}0017$ com 11 qubits aqui, contra
+$P_{\mathrm{opt}}=0{,}0018$ com 12 qubits no artigo.
+
+\paragraph{Contribuição em relação aos trabalhos de referência.} Além de reproduzir a cadeia completa, este trabalho
+acrescenta: um estudo de crescimento com reotimização a cada tamanho e várias sementes; o efeito de $p=1,2,3$; a
+comparação sistemática com a amostragem uniforme; uma explicação quantitativa de por que $\Popt$ acompanha o acaso (a
+escala da penalidade, Seção~\ref{sec:escala}); um critério explícito de solução útil; a avaliação do resultado no
+contexto do ODS~16; e variantes que reduzem qubits ou preservam a factibilidade (Apêndice~\ref{ap:extras}).
 
 %==========================================================================
 \section{ODS e Justificativa do Alinhamento com os Objetivos de Desenvolvimento Sustentável}
@@ -268,7 +378,7 @@ Tabela~\ref{tab:controles} e os $M$ bits da esquerda são a folga.
 \begin{table}[H]
 \centering\small
 \caption{Características das instâncias. Lineares = campos $h_i\ne 0$; ZZ = acoplamentos $J_{ij}\ne0$;
-densidade = ZZ$/\binom{N}{2}$; escala = $\max|E|$ usada para normalizar o Hamiltoniano no circuito.}
+densidade = ZZ dividido por $N(N-1)/2$; escala = $\max|E|$ usada para normalizar o Hamiltoniano no circuito.}
 \label{tab:instancias}
 \begin{tabular}{@{}c c c c c c c c c c c@{}}
 \toprule
@@ -1051,6 +1161,20 @@ interpolation. In: \emph{Advances in Optimization and Numerical Analysis}, Sprin
 \newblock Obstacles to variational quantum optimization from symmetry protection. \emph{Phys. Rev. Lett.}, 125:260505, 2020.
 \bibitem{qiro} J. R. Finžgar \textit{et al.}
 \newblock Quantum-informed recursive optimization algorithms. \emph{PRX Quantum}, 5:020327, 2024.
+\bibitem{fielder} A. Fielder, E. Panaousis, P. Malacaria, C. Hankin, F. Smeraldi.
+\newblock Decision support approaches for cyber security investment. \emph{Decision Support Systems}, 86:13--23, 2016.
+\bibitem{sawik} T. Sawik.
+\newblock A linear model for optimal cybersecurity investment in Industry 4.0 supply chains.
+\emph{Int. J. Production Research}, 60(4):1368--1385, 2022.
+\bibitem{unbalanced} J. A. Montañez-Barrera, D. Willsch, A. Maldonado-Romo, K. Michielsen.
+\newblock Unbalanced penalization: a new approach to encode inequality constraints of combinatorial problems for quantum
+optimization algorithms. \emph{Quantum Science and Technology}, 9(2):025022, 2024.
+\bibitem{guney} E. Guney, J. Ehrenthal, T. Hanne.
+\newblock Quantum approaches to the 0/1 multiknapsack problem: QUBO formulation, penalty parameter characterization and
+analysis. In: \emph{Proc. ICAART}, 2025, p.~815--823.
+\bibitem{giraldo} A. Giraldo-Osorio, A. Navarrete, D. Griol, J. A. Calvo-Manzano.
+\newblock Quantum computing for resource allocation in cloud-edge environments: a VQE and QAOA approach.
+\emph{IEEE Access}, 12:30030--30044, 2024.
 \end{thebibliography}
 
 \end{document}

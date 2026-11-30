@@ -1,6 +1,6 @@
 # Alocação de recursos de cibersegurança com QAOA
 
-**Relatório técnico do exercício:** [`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) (fonte LaTeX em `relatorio/relatorio.tex`, compatível com Overleaf). Segue a estrutura obrigatória do enunciado e responde Q1–Q22 usando apenas os resultados já armazenados; figuras e métricas derivadas são geradas por `python relatorio/gerar_figuras.py` (requer `pylatexenc` para o desenho do circuito). `relatorio/reprodutibilidade.csv` reúne os campos de reprodutibilidade de cada execução.
+**Relatório técnico do exercício:** [`relatorio/relatorio.pdf`](relatorio/relatorio.pdf) e versão Word [`relatorio/relatorio.docx`](relatorio/relatorio.docx) (fonte LaTeX em `relatorio/relatorio.tex`, compatível com Overleaf; o .docx é gerado por `python relatorio/gerar_docx.py` depois de compilar o PDF). Segue a estrutura obrigatória do enunciado e responde Q1–Q22 usando apenas os resultados já armazenados; figuras e métricas derivadas são geradas por `python relatorio/gerar_figuras.py` (requer `pylatexenc` para o desenho do circuito). `relatorio/reprodutibilidade.csv` reúne os campos de reprodutibilidade de cada execução.
 
 Implementação da formulação do artigo fornecido e dos experimentos do exercício OQA. Os PDFs são referências do problema; os dados numéricos em `instancia.json` são sintéticos e não foram extraídos de um levantamento real.
 
