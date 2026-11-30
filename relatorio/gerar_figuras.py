@@ -380,5 +380,12 @@ fig = qc.draw(output='mpl', fold=24, style={'name': 'bw', 'fontsize': 11, 'subfo
 fig.savefig(FIG / 'circuito_n3_p1.pdf', bbox_inches='tight')
 fig.savefig(FIG / 'circuito_n3_p1.png', bbox_inches='tight', dpi=200)
 plt.close(fig)
+# Cópias de figuras já existentes, para a pasta do relatório compilar sozinha (ex.: Overleaf).
+import shutil  # noqa: E402
+for origem, destino in [('resultados/n3_p1_rep0_ideal/energia.png', 'energia_n3_p1.png'),
+                        ('resultados/n7_p1_rep0_ideal/energia.png', 'energia_n7_p1.png'),
+                        ('graficos_evolucao/01_evolucao_7_controles.png', 'evolucao_7_controles.png'),
+                        ('graficos_evolucao/04_sucesso_metodos.png', 'sucesso_metodos.png')]:
+    shutil.copyfile(RAIZ / origem, FIG / destino)
 print('Figuras em', FIG)
 print('Métricas em', Path(__file__).with_name('metricas_derivadas.json'))
