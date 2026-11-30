@@ -9,6 +9,7 @@ Uso (a partir da raiz do repositório):
 """
 import csv
 import json
+import math
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -369,6 +370,95 @@ ax[0].set_xlim(0, 2.25)
 ax[1].set_xlim(0, 0.85)
 fig.tight_layout()
 salvar(fig, 'cenarios_ods')
+
+# 7. Comparação de desempenho: exato (DP) × QAOA × heurística gulosa × amostragem aleatória.
+AMARELO = '#f2a600'
+
+
+def n95(p):
+    return math.ceil(math.log(0.05) / math.log1p(-p))
+
+
+desempenho = []
+for k in ks:
+    c = cache[k]
+    Rk, ak, Bk = c['R'], c['a'][:k], c['inst']['orcamento']
+    vstar = metricas['instancias'][k]['valor_otimo']
+    sel, usado = [], 0
+    for i in sorted(range(k), key=lambda i: -Rk[i] / ak[i]):
+        if usado + ak[i] <= Bk:
+            sel.append(i)
+            usado += ak[i]
+    portfolios = [[i for i in range(k) if (m >> i) & 1] for m in range(2 ** k)]
+    valores_fact = [sum(Rk[i] for i in s) for s in portfolios if sum(ak[i] for i in s) <= Bk]
+    g = grupo(k)
+    media_amostras = []
+    for r in [x for x in EXP if x['controles'] == k and x['p'] == 1 and x['ambiente'] == 'ideal']:
+        vs, ws = [], []
+        for m in ler_medicoes(r):
+            i = int(m['b'], 2)
+            if c['feas'][i]:
+                vs.append(c['V'][i])
+                ws.append(m['s'])
+        media_amostras.append(float(np.average(vs, weights=ws)))
+    popt = float(np.mean([e['Popt_exata'] for e in g]))
+    punif = metricas['instancias'][k]['Popt_uniforme']
+    tdp = float(np.mean([json.loads((RAIZ / 'resultados_reducao' / f'prefixo_{k}_seed{s}_qaoa_completo' /
+                                     'resultado.json').read_text())['tempo_referencia_classica_s'] for s in (42, 43, 44)]))
+    desempenho.append({
+        'controles': k, 'qubits': metricas['instancias'][k]['qubits'],
+        'qualidade_exata_DP': 1.0,
+        'qualidade_melhor_amostra_QAOA': float(np.mean([e['melhor_factivel_valor'] for e in g]) / vstar),
+        'qualidade_guloso_valor_custo': float(sum(Rk[i] for i in sel) / vstar),
+        'qualidade_media_amostras_factiveis_QAOA': float(np.mean(media_amostras) / vstar),
+        'qualidade_media_portfolio_factivel_aleatorio': float(np.mean(valores_fact) / vstar),
+        'Popt_QAOA': popt, 'Popt_uniforme': punif, 'N95_QAOA': n95(popt), 'N95_uniforme': n95(punif),
+        'tempo_DP_s': tdp, 'tempo_QAOA_otimizacao_s': float(np.mean([e['otimizacao_s'] for e in g])),
+        'tempo_QAOA_execucao_s': float(np.mean([e['execucao_s'] for e in g])),
+    })
+with Path(__file__).with_name('comparacao_desempenho.csv').open('w', newline='', encoding='utf-8') as f:
+    w = csv.DictWriter(f, fieldnames=list(desempenho[0]))
+    w.writeheader()
+    w.writerows(desempenho)
+
+
+def serie(chave):
+    return [d[chave] for d in desempenho]
+
+
+fig, ax = plt.subplots(2, 2, figsize=(7.2, 5.4))
+a_ = ax[0, 0]
+a_.plot(ks, serie('qualidade_exata_DP'), '-', color=AQUA, lw=2.5, label='Exato (programação dinâmica)')
+a_.plot(ks, serie('qualidade_melhor_amostra_QAOA'), 'o', color=AZUL, ms=8, label='QAOA: melhor de 2048 shots')
+a_.plot(ks, serie('qualidade_guloso_valor_custo'), 's--', color=AMARELO, lw=1.5, ms=6, label='Heurística gulosa (valor/custo)')
+a_.plot(ks, serie('qualidade_media_portfolio_factivel_aleatorio'), '^--', color=LARANJA, lw=1.5, ms=6,
+        label='Portfólio factível aleatório (média)')
+a_.plot(ks, serie('qualidade_media_amostras_factiveis_QAOA'), 'o:', color=AZUL, lw=1.5, ms=6, mfc='white',
+        label='QAOA: amostra factível típica (média)')
+a_.set(title='Qualidade da decisão ($V/V^*$)', xlabel='Controles (n)', ylim=(0.35, 1.62), yticks=[0.4, 0.6, 0.8, 1.0])
+a_.legend(fontsize=6.3, loc='upper center', ncol=2, columnspacing=0.8, handlelength=2.2)
+a_ = ax[0, 1]
+a_.plot(ks, serie('Popt_QAOA'), 'o-', color=AZUL, lw=2, ms=6, label='QAOA p=1')
+a_.plot(ks, serie('Popt_uniforme'), 's--', color=LARANJA, lw=1.5, ms=5, label='Amostragem aleatória')
+a_.set(title='Probabilidade de amostrar o ótimo', xlabel='Controles (n)', yscale='log')
+a_.legend(fontsize=7, loc='upper right')
+a_ = ax[1, 0]
+a_.plot(ks, serie('N95_QAOA'), 'o-', color=AZUL, lw=2, ms=6, label='QAOA p=1')
+a_.plot(ks, serie('N95_uniforme'), 's--', color=LARANJA, lw=1.5, ms=5, label='Amostragem aleatória')
+a_.axhline(2048, color=TEXTO2, ls='--', lw=1)
+a_.text(3, 2048 * 1.12, 'shots usados (2048)', fontsize=7, color=TEXTO2)
+a_.set(title='Shots para 95% de chance de ver o ótimo', xlabel='Controles (n)', yscale='log', ylim=(8, 6000))
+a_.legend(fontsize=7, loc='lower right')
+a_ = ax[1, 1]
+a_.plot(ks, serie('tempo_QAOA_execucao_s'), 'o-', color=AZUL, lw=2, ms=6, label='QAOA: execução completa (simulada)')
+a_.plot(ks, serie('tempo_QAOA_otimizacao_s'), 'o:', color=AZUL, lw=1.5, ms=6, mfc='white', label='QAOA: otimização de (γ, β)')
+a_.plot(ks, serie('tempo_DP_s'), 'D-', color=AQUA, lw=2, ms=5, label='Exato (programação dinâmica)')
+a_.set(title='Tempo (s)', xlabel='Controles (n)', yscale='log', ylim=(2e-5, 5))
+a_.legend(fontsize=6.5, loc='center right')
+for a_ in ax.flat:
+    a_.set_xticks(ks)
+fig.tight_layout()
+salvar(fig, 'comparacao_desempenho')
 
 # 6. Circuito lógico da menor instância (3 controles, p=1).
 r3 = [x for x in EXP if x['controles'] == 3 and x['p'] == 1 and x['ambiente'] == 'ideal' and x['seed'] == 42][0]

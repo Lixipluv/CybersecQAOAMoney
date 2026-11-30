@@ -36,7 +36,7 @@
 
 \title{\textbf{Alocação de Recursos de Cibersegurança com QAOA:\\avaliação experimental de um problema alinhado ao ODS 16}\\[4pt]
 \large Relatório técnico --- Exercício de Otimização Quântica Aplicada (OQA) 2026/2}
-\author{Grupo: \textit{[preencher nomes dos integrantes]}}
+\author{Grupo: Lívia Carrera}
 \date{\today}
 
 \begin{document}
@@ -64,7 +64,8 @@ observado em 1 de 3 execuções. No contexto do ODS, o portfólio ótimo (CIS-1,
 controles. Não há evidência de vantagem quântica.
 \end{abstract}
 
-\tableofcontents
+\newpage
+{\small\tableofcontents}
 \newpage
 
 %==========================================================================
@@ -626,6 +627,30 @@ $n_5=7$ & CIS-1, 2, 10 & CIS-1, 2, 10 (3/3) & $-1{,}8557$ & $-1{,}8557$ & 0,010 
 \end{tabular}
 \end{table}
 
+\paragraph{Comparação de desempenho.} A Figura~\ref{fig:desempenho} compara o QAOA com a solução exata, com uma
+heurística gulosa e com a amostragem aleatória, em todos os tamanhos:
+\begin{itemize}
+\item \textbf{Qualidade da decisão:} o melhor portfólio entre 2048 shots iguala o ótimo da programação dinâmica em todos
+os tamanhos, enquanto a heurística gulosa por valor/custo perde até 5,1\% (7 controles). Já a amostra factível
+\emph{típica} do QAOA vale de 41\% a 74\% do ótimo e fica abaixo da média de um portfólio factível sorteado
+(49\% a 73\%) em quatro dos cinco tamanhos.
+\item \textbf{Probabilidade do ótimo e shots necessários:} as curvas do QAOA e da amostragem aleatória quase se
+sobrepõem. Para ver o ótimo com 95\% de chance em 7 controles, o QAOA precisa de 308 shots e o sorteio aleatório, de
+382; ambos ficam abaixo dos 2048 usados.
+\item \textbf{Tempo:} a programação dinâmica resolve cada instância em 0,1 a 0,3~ms, de três a quatro ordens de
+grandeza menos que a execução simulada do QAOA (0,6 a 0,8~s), sem contar fila e execução em hardware real.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/comparacao_desempenho.pdf}
+\caption{Comparação de desempenho por tamanho da instância ($p=1$, ideal, média de 3 sementes): qualidade da decisão
+relativa ao ótimo, probabilidade de amostrar o ótimo, shots para observá-lo com 95\% de chance e tempo (escala log).
+Tempos da programação dinâmica registrados no estudo de redução; tempos do QAOA medidos na simulação clássica. Dados em
+\code{relatorio/comparacao\_desempenho.csv}.}
+\label{fig:desempenho}
+\end{figure}
+
 \begin{table}[H]
 \centering\small
 \caption{Métricas de qualidade (média $\pm$ desvio padrão entre 3 sementes; ``ex.'' = probabilidade exata do
@@ -991,6 +1016,11 @@ perder o ótimo. No contexto do ODS~16, a otimização entrega, com o mesmo orç
 cobertura acima do mínimo ($+10{,}3$ p.p.) em relação à implantação sequencial --- um ganho que pertence ao modelo de
 decisão e que, no tamanho estudado, é obtido de forma mais simples e garantida por algoritmos clássicos. Não há evidência
 de vantagem quântica.
+
+\paragraph{Trabalhos futuros.} No futuro, os experimentos poderão ser repetidos com os dados do trabalho que antecedeu o
+artigo do LANANO, o estudo de Nascimento \textit{et al.}~\cite{sbseg} (SBSeg 2026), no lugar da instância sintética usada
+aqui. Isso permitiria comparar os resultados diretamente com a formulação original e verificar se as conclusões sobre a
+escala da penalidade, o crescimento e a utilidade se mantêm com parâmetros não ilustrativos.
 
 %==========================================================================
 \appendix

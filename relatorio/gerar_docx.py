@@ -225,6 +225,18 @@ def larguras_de_tabela(s):
     return re.sub(padrao, ajustar, s, flags=re.S)
 
 
+def virgulas_decimais(s):
+    """0{,}25 vira \\text{0,25} dentro de fórmulas (sem espaço após a vírgula no Word) e 0,25 no texto."""
+    s = re.sub(r'(?<!\\)\\\$', '\x01', s)  # cifrão literal (US$) não delimita fórmula; \\\\$ sim
+
+    def em_formula(m):
+        return re.sub(r'(\d+)\{,\}(\d+)', r'\\text{\1,\2}', m.group(0))
+    s = re.sub(r'\$[^$]*\$', em_formula, s)
+    s = re.sub(r'(?<!\\)\\\[.*?\\\]', em_formula, s, flags=re.S)  # ignora quebras de linha \\\\[4pt]
+    s = re.sub(r'\\begin\{(equation|gather)\}.*?\\end\{\1\}', em_formula, s, flags=re.S)
+    return s.replace('{,}', ',').replace('\x01', '\\$')
+
+
 def preparar():
     s = TEX
     s = re.sub(r'\\cmidrule\([^)]*\)\{[^}]*\}', '', s)
@@ -237,9 +249,9 @@ def preparar():
                          ('$\\gamma\\sim U[0,2\\pi)$, $\\beta\\sim U[0,\\pi)$', '$\\gamma\\sim$ U[0, 2$\\pi$), $\\beta\\sim$ U[0, $\\pi$)')]:
         assert antigo in s, antigo
         s = s.replace(antigo, novo)
-    s = re.sub(r'(\d+)\{,\}(\d+)', r'\\text{\1,\2}', s)  # vírgula decimal sem espaço no Word
     s = s.replace('\\Bigl(', '\\left(').replace('\\Bigr)', '\\right)')  # texmath não reconhece \Bigl
     s = figura_pipeline(s)
+    s = virgulas_decimais(s)
     s = longtable_para_tabular(s)
     s = re.sub(r'figuras/([\w_]+)\.pdf', r'figuras/\1.png', s)
     s = larguras_de_tabela(s)
@@ -317,6 +329,11 @@ def celulas_em_9pt(caminho):
             xml = re.sub(r'(<m:mcJc [^>]*/>)(<m:count [^>]*/>)', r'\2\1', xml)
             xml = re.sub(r'<w:tbl>.*?</w:tbl>', lambda m: m.group(0).replace(
                 '<w:pStyle w:val="Compact" />', '<w:pStyle w:val="TabelaCompacta" />'), xml, flags=re.S)
+            # Sumário sozinho na página 2: quebra de página antes e depois do campo de sumário.
+            quebra = '<w:p><w:r><w:br w:type="page" /></w:r></w:p>'
+            sumario = re.search(r'<w:sdt>(?:(?!</w:sdt>).)*Table of Contents.*?</w:sdt>', xml, flags=re.S)
+            if sumario:
+                xml = xml[:sumario.start()] + quebra + sumario.group(0) + quebra + xml[sumario.end():]
             dados = xml.encode('utf-8')
         novos.append((info.filename, dados))
     with zipfile.ZipFile(caminho, 'w', zipfile.ZIP_DEFLATED) as z:
