@@ -1,0 +1,1210 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\definecolor{azul}{HTML}{257DE0}
+\definecolor{cinza}{HTML}{666666}
+\newcommand{\Popt}{P_{\mathrm{opt}}}
+\newcommand{\Pfeas}{P_{\mathrm{feas}}}
+\newcommand{\Pgs}{P_{\mathrm{GS}}}
+\newcommand{\Pqubo}{P_{\mathrm{QUBO}}}
+\newcommand{\Pac}{P_{\mathrm{aceit}}}
+\newcommand{\Eqaoa}{E_{\mathrm{QAOA}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlist{itemsep=1pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4.5pt}
+
+\title{\textbf{Alocação de Recursos de Cibersegurança com QAOA:\\avaliação experimental de um problema alinhado ao ODS 16}\\[4pt]
+\large Relatório técnico --- Exercício de Otimização Quântica Aplicada (OQA) 2026/2}
+\author{Grupo: Lívia Carrera}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Este relatório documenta a transformação completa de um problema de seleção de controles de cibersegurança
+sob orçamento --- associado ao ODS~16 (Paz, Justiça e Instituições Eficazes) --- em um experimento executável com o
+\textit{Quantum Approximate Optimization Algorithm} (QAOA)~\cite{farhi}. O problema é modelado como uma mochila 0--1 cujo valor
+combina eficácia, adesão humana, cobertura de táticas MITRE ATT\&CK, prioridade CIS e impacto operacional, seguindo a
+formulação de Nascimento \textit{et al.}~\cite{sbseg}. A restrição orçamentária é incorporada com folga binária e
+penalidade quadrática, gerando um QUBO denso que é convertido em Hamiltoniano de Ising e executado em circuitos QAOA de
+5 a 11 qubits (3 a 7 controles), com $p=1,2,3$, três sementes, simulação ideal e um modelo de ruído sintético.
+Todos os resultados vêm dos experimentos já armazenados no repositório; nenhuma execução foi refeita para este texto.
+Em todas as 24 execuções o melhor portfólio factível amostrado (2048 shots) coincidiu com o ótimo clássico. Entretanto,
+$\Popt$ cai de 0{,}20 (5 qubits) para 0{,}010 (11 qubits) e fica apenas 1{,}0--1{,}6 vezes acima da amostragem
+uniforme, enquanto $\Pfeas\approx 0{,}78$ é cerca de duas vezes o valor uniforme. Mostramos que isso decorre da escala
+da penalidade: as diferenças de valor entre portfólios próximos do ótimo valem de $10^{-4}$ a $10^{-6}$ da escala do
+Hamiltoniano, e o circuito com $p=1$ praticamente só ``enxerga'' a factibilidade. Gates de dois qubits crescem de 35 para 245 após
+transpilação linear, e o ruído reduz $\Pfeas$ em 17 pontos percentuais em 11 qubits. A maior instância útil, pelo
+critério definido, tem 7 controles (11 qubits); numa instância sintética com 10 controles (14 qubits) o ótimo só foi
+observado em 1 de 3 execuções. No contexto do ODS, o portfólio ótimo (CIS-1, CIS-2, CIS-10) eleva o valor de segurança em
+4{,}8\% e a cobertura ponderada de táticas em 10{,}3 pontos percentuais em relação à implantação na ordem numérica dos
+controles. Não há evidência de vantagem quântica.
+\end{abstract}
+
+\newpage
+{\small\tableofcontents}
+\newpage
+
+%==========================================================================
+\section{Introdução}
+%==========================================================================
+Instituições públicas mantêm serviços digitais (portais, bases de dados de cidadãos, estações de atendimento) com
+orçamentos de segurança limitados. Escolher \emph{quais} controles implantar é uma decisão combinatória~\cite{gordon}: com $n$
+controles candidatos existem $2^n$ portfólios, e o melhor portfólio depende simultaneamente de custo, eficácia,
+cobertura de ameaças e criticidade dos ativos. Nascimento \textit{et al.}~\cite{sbseg} modelaram essa decisão como
+uma mochila 0--1 sobre os CIS Controls v8~\cite{cis} e as táticas do MITRE ATT\&CK~\cite{attack}, convertendo-a em QUBO e
+Hamiltoniano de Ising; Santos \textit{et al.}~\cite{lanano} executaram a mesma formulação em simulador, emulador
+ruidoso e hardware IBM real.
+
+Este trabalho reproduz a cadeia do exercício,
+\begin{gather*}
+\text{ODS}\rightarrow\text{problema real}\rightarrow\text{problema de otimização}\rightarrow\text{QUBO}\rightarrow\text{Ising}\rightarrow\text{Hamiltoniano}\\
+\rightarrow\text{QAOA}\rightarrow\text{solução}\rightarrow\text{indicador operacional}\rightarrow\text{contribuição potencial ao ODS}
+\end{gather*}
+(Figura~\ref{fig:pipeline}) sobre uma instância ilustrativa de sete controles e responde à pergunta central:
+\emph{até que tamanho o QAOA produz soluções úteis para esta aplicação, e quais fatores limitam seu crescimento?}
+O objetivo não é demonstrar vantagem quântica, mas medir a relação
+qualidade da solução $\times$ recursos quânticos $\times$ tamanho do problema.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=3mm and 3mm, every node/.style={font=\scriptsize},
+  b/.style={draw=azul, rounded corners=2pt, fill=azul!8, minimum height=7mm, align=center, text width=17mm},
+  a/.style={-{Stealth[length=2mm]}, draw=cinza}]
+\node[b] (ods) {ODS 16\\instituições};
+\node[b, right=of ods] (prob) {Seleção de\\controles CIS};
+\node[b, right=of prob] (moch) {Mochila 0--1\\$\max V(x)$};
+\node[b, right=of moch] (qubo) {QUBO\\$+\rho(\cdot)^2$};
+\node[b, right=of qubo] (ising) {Ising\\$h_i,\ J_{ij}$};
+\node[b, right=of ising] (circ) {Circuito\\QAOA($p$)};
+\node[b, below=6mm of circ] (cob) {COBYLA\\$(\gamma,\beta)$};
+\node[b, left=of cob] (med) {Medição\\2048 shots};
+\node[b, left=of med] (dec) {Decodificação\\$x$, folga $s$};
+\node[b, left=of dec] (sol) {Portfólio\\$V$, $A$, custo};
+\node[b, left=of sol] (ind) {Indicadores\\$\Delta V$, $\Delta A$};
+\node[b, left=of ind] (contr) {Contribuição\\ao ODS 16};
+\foreach \u/\v in {ods/prob,prob/moch,moch/qubo,qubo/ising,ising/circ,cob/med,med/dec,dec/sol,sol/ind,ind/contr}
+  \draw[a] (\u) -- (\v);
+\draw[a] (circ.south) -- (cob.north);
+\draw[a] (cob.east) -- ++(3mm,0) |- (circ.east);
+\end{tikzpicture}
+\caption{Cadeia implementada. A referência clássica (programação dinâmica e enumeração exaustiva) é calculada à parte e
+usada somente na avaliação, nunca na escolha dos parâmetros.}
+\label{fig:pipeline}
+\end{figure}
+
+Os dados numéricos de \code{instancia.json} são \textbf{sintéticos e ilustrativos}: os nomes dos controles e o mapeamento
+controle--tática seguem o artigo~\cite{sbseg}, mas custos, eficácias, adesões, ativos e pesos não foram levantados
+em uma organização real. Os resultados descrevem o comportamento do algoritmo sobre essa base, não o risco de uma
+instituição concreta.
+
+%==========================================================================
+\section{Trabalhos relacionados}
+\label{sec:relacionados}
+%==========================================================================
+
+\subsection{Inspiração}
+Este trabalho foi inspirado diretamente em dois artigos do mesmo grupo de pesquisa do Instituto Militar de Engenharia,
+apresentados no material da disciplina:
+\begin{itemize}
+\item \textbf{Nascimento \textit{et al.}~\cite{sbseg} (SBSeg 2026)} formulam a seleção de controles CIS v8 como uma
+mochila 0--1. Definem o valor multicritério $R_i$ (eficácia ajustada pela adesão humana, cobertura de táticas ATT\&CK,
+prioridade e criticidade dos ativos, impacto operacional), os critérios de aceitabilidade $V_{\min}$ e $A_{\min}$, a
+codificação QUBO com folga binária e o Hamiltoniano de Ising, e sugerem $\rho>\sum_iR_i$. O estudo para,
+deliberadamente, antes da implementação.
+\item \textbf{Santos \textit{et al.}~\cite{lanano} (IEEE LANANO 2026)} implementam essa formulação de ponta a ponta com
+um conjunto de dados de evidência pública (CIS/MITRE, publicado no Kaggle) e executam o QAOA no AerSimulator, no
+emulador FakeKingston e no processador real \code{ibm\_kingston}. Mostram que a qualidade da \emph{decisão} resiste
+mais que a fidelidade da \emph{codificação}: estados QUBO-factíveis são observados até 50 qubits e decisões factíveis
+até 70 qubits.
+\end{itemize}
+Do primeiro artigo herdamos a formulação completa: equações, mapeamento controle--tática e critérios de
+aceitabilidade. Do segundo, o protocolo experimental: comparação entre ambientes, distinção entre métricas de decisão e
+de codificação, referência clássica exata como verdade de campo e a recusa explícita de alegar vantagem quântica. O
+enunciado do exercício (tema 13 da Tabela~1, alocação de recursos de cibersegurança, ODS~16) completou o enquadramento.
+
+\subsection{Otimização de investimentos em cibersegurança}
+Gordon e Loeb~\cite{gordon} modelam o investimento ótimo em segurança da informação equilibrando perda esperada e custo
+das medidas. Fielder \textit{et al.}~\cite{fielder} comparam abordagens de apoio à decisão para escolher controles sob
+orçamento, e Sawik~\cite{sawik} propõe um modelo linear para investimentos em cibersegurança em cadeias de suprimento da
+Indústria~4.0. Os CIS Controls~\cite{cis} fornecem o catálogo de controles e o MITRE ATT\&CK~\cite{attack}, a taxonomia
+de táticas usada para medir cobertura. Esses trabalhos usam otimização clássica; aqui, a mesma decisão serve de caso de
+teste para otimização quântica.
+
+\subsection{QUBO, QAOA e restrições}
+Lucas~\cite{lucas} e Glover \textit{et al.}~\cite{glover} sistematizam a tradução de problemas NP para Ising e QUBO,
+incluindo a mochila com folga e penalidade, que é exatamente a construção usada aqui. O QAOA~\cite{farhi} alterna
+Hamiltonianos de custo e de mistura com parâmetros otimizados classicamente. Para problemas com restrições,
+Hadfield \textit{et al.}~\cite{hadfield} propõem mixers que preservam a factibilidade, Bärtschi e
+Eidenbenz~\cite{grover} os mixers de Grover, e Montañez-Barrera \textit{et al.}~\cite{unbalanced} a penalização
+desbalanceada, que codifica desigualdades sem variáveis de folga. Guney \textit{et al.}~\cite{guney} caracterizam o
+efeito do parâmetro de penalidade em mochilas múltiplas, e Giraldo-Osorio \textit{et al.}~\cite{giraldo} aplicam VQE e
+QAOA à alocação de recursos em ambientes de nuvem e borda. Variantes como CVaR~\cite{cvar}, warm start~\cite{warm},
+RQAOA~\cite{rqaoa} e QIRO~\cite{qiro} foram avaliadas como experimentos complementares (Apêndice~\ref{ap:extras}).
+
+\subsection{Diferenças em relação aos trabalhos de referência}
+A Tabela~\ref{tab:diferencas} resume o que este trabalho mantém e o que muda em relação aos dois artigos de inspiração.
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.3cm}
+>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\caption{Comparação entre os artigos de referência e este trabalho.}\label{tab:diferencas}\\
+\toprule
+Aspecto & SBSeg 2026~\cite{sbseg} & LANANO 2026~\cite{lanano} & Este trabalho\\
+\midrule
+\endfirsthead
+\toprule
+Aspecto & SBSeg 2026~\cite{sbseg} & LANANO 2026~\cite{lanano} & Este trabalho\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Objetivo & Formular o problema e o Hamiltoniano & Executar a formulação em simulador, emulador e QPU &
+Exercício OQA: crescimento, $p$, ruído, utilidade e ODS~16\\
+Implementação & Não (para antes) & Qiskit; Aer, FakeKingston e \code{ibm\_kingston} & NumPy + Qiskit/Aer\\
+Dados & Parâmetros organizacionais genéricos & Evidência pública CIS/MITRE (Kaggle); custos CIS IG1 em US\$ rateados &
+Sintéticos ilustrativos (\code{instancia.json}); custos em unidades inteiras\\
+Controles & CIS-1, 2, 4, 5, 7, 9, 10 & Os mesmos 7; 15 salvaguardas (20 qubits) e réplicas até 156 qubits &
+Os mesmos 7, em prefixos de 3 a 7; 8 e 10 controles sintéticos no estudo de redução\\
+Valor $R_i$ & $\alpha\tilde e_i+\beta a_i+\gamma w_i+\delta(1-f_i)$, pesos definidos pela organização &
+Especializado: $R_i=a_i$ ($\alpha=\gamma=\delta=0$, $\beta=1$), $q_k=1$ &
+Forma completa com pesos 0,25; $q_k\in[0{,}5;\,1]$; criticidade com dependências ($\eta=0{,}4$) e exposição\\
+Aceitabilidade & $V_{\min}$ e $A_{\min}$ definidos pela organização & Avaliada após a decodificação; limiares não fixados &
+Avaliada após a decodificação, com $V_{\min}=1{,}0$ e $A_{\min}=0{,}6$\\
+Orçamento & $B$ genérico & $B=19$ unidades (US\$ 1.950) & $B=\lfloor0{,}45\sum_ic_i\rfloor$ ($B=8$ com 7 controles)\\
+Qubits (7 controles) & $n+M$ & 12 (7 + 5) & 11 (7 + 4)\\
+Ótimo (7 controles) & --- & CIS-1, 2, 7, 9, 10; $V^\ast=1{,}2222$ & CIS-1, 2, 10; $V^\ast=1{,}8557$\\
+Penalidade $\rho$ & $\rho>\sum_iR_i$ & Não informada & $\rho=1+\sum_iR_i$ (5,162)\\
+Normalização de $H_C$ & --- & Não relatada & $H_C/\max|E|$ no circuito\\
+Otimizador & --- & Clássico, não especificado (227 avaliações em 12 qubits) & COBYLA, 2 inícios $\times$ 150 avaliações,
+3 sementes\\
+Profundidade $p$ & --- & 1 & 1, 2 e 3\\
+Ambiente ideal & --- & AerSimulator; 1024 e 4096 shots & Statevector NumPy validado contra o Qiskit; 2048 shots\\
+Ambiente com ruído & --- & FakeKingston (Heron r2, CZ, ruído de calibração) & Modelo sintético (despolarizante
+0,1\%/1\%, leitura 2\%); acoplamento linear, CX\\
+Hardware real & --- & \code{ibm\_kingston}, 12 a 156 qubits & Não utilizado\\
+Crescimento & --- & Ângulos de 20 qubits transferidos sem reotimizar; 1 job por tamanho & Reotimização em cada
+instância; 3 sementes por configuração\\
+Transpilação & --- & Topologia heavy-hex, nível 2 & Topologia linear, nível 1\\
+Métrica $P_{\mathrm{opt}}$ & --- & Bitstring ótima completa (decisão e folga) & $\Popt$: decisão ótima com qualquer
+folga; $\Pgs$ equivale ao $P_{\mathrm{opt}}$ de~\cite{lanano}\\
+Extensões & --- & --- & Referência uniforme, critério de utilidade, CVaR, warm start, mixer de Grover, presolve
+certificado, RQAOA e QIRO\\
+\end{longtable}
+}
+
+\paragraph{Consequências.} A formulação é a mesma, mas a instância e o protocolo diferem; por isso os números deste
+relatório não devem ser comparados um a um com os de~\cite{lanano}. Para conferir a equivalência das fórmulas, a função
+de valor do código foi configurada com a especialização daquele artigo ($\alpha=\gamma=\delta=0$, $\beta=1$, $q_k=1$):
+o portfólio ótimo publicado (CIS-1, 2, 7, 9, 10) obtém exatamente $V=1{,}2222$ e cobertura $A=0{,}6667$, os mesmos
+valores do artigo. A nomenclatura também difere: o $P_{\mathrm{opt}}$ de~\cite{lanano} corresponde ao $\Pgs$ deste
+relatório. Com esse alinhamento, os valores ficam próximos: $\Pgs=0{,}0017$ com 11 qubits aqui, contra
+$P_{\mathrm{opt}}=0{,}0018$ com 12 qubits no artigo.
+
+\paragraph{Contribuição em relação aos trabalhos de referência.} Além de reproduzir a cadeia completa, este trabalho
+acrescenta: um estudo de crescimento com reotimização a cada tamanho e várias sementes; o efeito de $p=1,2,3$; a
+comparação sistemática com a amostragem uniforme; uma explicação quantitativa de por que $\Popt$ acompanha o acaso (a
+escala da penalidade, Seção~\ref{sec:escala}); um critério explícito de solução útil; a avaliação do resultado no
+contexto do ODS~16; e variantes que reduzem qubits ou preservam a factibilidade (Apêndice~\ref{ap:extras}).
+
+%==========================================================================
+\section{ODS e Justificativa do Alinhamento com os Objetivos de Desenvolvimento Sustentável}
+\label{sec:ods}
+%==========================================================================
+
+\subsection{ODS selecionado}
+O trabalho está alinhado ao \textbf{ODS 16 --- Paz, Justiça e Instituições Eficazes}~\cite{agenda2030} (tema 13 da
+Tabela~1 do enunciado: alocação de recursos de cibersegurança), em particular às metas:
+\begin{itemize}
+\item \textbf{16.6} --- desenvolver instituições eficazes, responsáveis e transparentes em todos os níveis;
+\item \textbf{16.10} --- assegurar o acesso público à informação e proteger as liberdades fundamentais;
+\item \textbf{16.a} --- fortalecer as instituições nacionais para a prevenção da violência e o combate ao crime
+(aqui, o crime cibernético).
+\end{itemize}
+O problema associado é \textbf{tecnológico e institucional}: serviços públicos digitais interrompidos ou vazamentos
+de dados de cidadãos reduzem a capacidade de atendimento e a confiança na instituição. Há relação secundária com o
+ODS~9 (infraestrutura resiliente), mas o contexto principal é a proteção de serviços e dados públicos.
+
+\subsection{Problema real associado}
+O cenário modelado é o de um órgão público que protege três ativos: \emph{portal de serviços públicos},
+\emph{base de dados de cidadãos} e \emph{estações de atendimento}.
+\begin{itemize}
+\item \textbf{Recursos alocados:} o orçamento anual de segurança (8 unidades na maior instância), distribuído entre
+controles CIS candidatos.
+\item \textbf{Decisões:} implantar ou não cada controle (CIS-1, CIS-2, CIS-4, CIS-5, CIS-7, CIS-9, CIS-10).
+\item \textbf{Restrições:} a soma dos custos de implantação não pode exceder o orçamento; após a otimização,
+verifica-se se o portfólio atinge valor mínimo $V_{\min}=1{,}0$ e cobertura mínima $A_{\min}=0{,}6$ de táticas.
+\item \textbf{Resultado a melhorar:} o valor de segurança agregado do portfólio e a cobertura ponderada das táticas
+ATT\&CK que ameaçam os serviços públicos.
+\end{itemize}
+
+\subsection{Indicador otimizado}
+A grandeza otimizada é o \textbf{valor de segurança} $V(x)=\sum_i R_i x_i$, um índice adimensional que combina
+eficácia efetiva, cobertura de ameaças, prioridade/criticidade e baixo impacto operacional (Seção~\ref{sec:problema}).
+Ele é um \emph{proxy de redução de risco}. A \textbf{cobertura ponderada de táticas} $A(x)\in[0,1]$ e o
+\textbf{uso do orçamento} são indicadores complementares avaliados na decodificação. Nenhum deles é uma medição
+empírica de incidentes evitados.
+
+\subsection{Relação entre função objetivo e ODS}
+Maximizar $V(x)$ (equivalentemente, minimizar $C(x)=-V(x)$) significa escolher, entre os portfólios que cabem no
+orçamento, aquele que oferece mais proteção ponderada aos ativos públicos:
+\begin{center}\small
+\fbox{\begin{tabular}{@{}p{3.5cm} c p{4.7cm} c p{4.4cm}@{}}
+\textbf{Decisão matemática} & & \textbf{Efeito operacional} & & \textbf{Contribuição ao ODS}\\
+$x_i=1$: o controle $i$ entra no portfólio & $\rightarrow$ & controle implantado; táticas ATT\&CK mapeadas são
+mitigadas nos ativos protegidos & $\rightarrow$ & continuidade do serviço público e proteção de dados de cidadãos
+(metas 16.6 e 16.10)
+\end{tabular}}
+\end{center}
+Por exemplo, CIS-10 (defesa contra malware) atua sobre \emph{Execution}, \emph{Collection} e \emph{Exfiltration}, que
+são as etapas pelas quais dados de cidadãos seriam coletados e retirados; CIS-1 (inventário de hardware) reduz a
+superfície explorada em \emph{Reconnaissance} e \emph{Initial Access} contra o portal.
+
+\subsection{Relação entre restrições e ODS}
+A restrição $\sum_i c_i x_i\le B$ representa o \textbf{limite orçamentário} do órgão: recursos públicos finitos que
+precisam ser justificados (transparência e responsabilidade, meta~16.6). Os limiares $V(x)\ge V_{\min}$ e
+$A(x)\ge A_{\min}$ representam o \textbf{nível mínimo de proteção} aceitável. Quando nenhum portfólio factível os atinge
+(caso das instâncias com 3, 4 e 5 controles, Tabela~\ref{tab:classico}), o resultado é, por si só, uma informação de
+gestão: o orçamento é insuficiente para o nível de segurança desejado~\cite{sbseg}.
+
+\subsection{Contribuição esperada}
+Se aplicada a dados reais, a otimização ofereceria: (i) melhor uso do orçamento de segurança (mais proteção por unidade
+gasta); (ii) maior cobertura das táticas que ameaçam serviços públicos; (iii) uma justificativa auditável para a escolha
+dos controles; e (iv) um sinal objetivo de insuficiência orçamentária. A Seção~\ref{sec:odsquant} quantifica esses
+efeitos na instância ilustrativa. Não se pretende demonstrar impacto social real.
+
+%==========================================================================
+\section{Descrição do problema}
+\label{sec:problema}
+%==========================================================================
+Cada controle $i$ possui custo inteiro $c_i$, eficácia técnica $e_i$, adesão humana $h_i$, prioridade CIS $p_i$,
+impacto operacional $f_i$, ativos protegidos $z_{ij}\in\{0,1\}$ e táticas cobertas $m_{ik}\in\{0,1\}$
+(Tabela~\ref{tab:controles}). O valor $R_i$ implementa as equações do artigo~\cite{sbseg}:
+\begin{equation}
+R_i=\alpha\,\tilde e_i+\beta_a\,a_i+\gamma_w\,w_i+\delta\,(1-f_i),\qquad \alpha=\beta_a=\gamma_w=\delta=0{,}25,
+\label{eq:valor}
+\end{equation}
+com eficácia efetiva $\tilde e_i=e_i h_i$; cobertura de ameaças
+$a_i=\sum_k q_k m_{ik}/\sum_k q_k$ (relevâncias $q_k$ das nove táticas); e prioridade/criticidade
+$w_i=\lambda p_i+(1-\lambda)u_i$, $\lambda=0{,}5$, em que $u_i$ é a média, sobre os ativos protegidos, da criticidade
+propagada pelas dependências ($\eta=0{,}4$) multiplicada pela exposição. (Os pesos são indicados por $\beta_a,\gamma_w$
+para não confundir com os ângulos do QAOA.)
+
+\begin{table}[H]
+\centering\small
+\caption{Controles candidatos da instância ilustrativa (dados sintéticos; táticas conforme~\cite{sbseg}).}
+\label{tab:controles}
+\begin{tabular}{@{}l c c c c c >{\raggedright\arraybackslash}p{4.4cm} c@{}}
+\toprule
+Controle & $c_i$ & $e_i$ & $h_i$ & $p_i$ & $f_i$ & Táticas MITRE ATT\&CK & $R_i$\\
+\midrule
+CIS-1: Inventário de hardware & 2 & 0,65 & 0,90 & 0,95 & 0,15 & Reconnaissance, Initial Access & 0,6063\\
+CIS-2: Inventário de software & 2 & 0,70 & 0,85 & 0,90 & 0,20 & Execution, Persistence & 0,5937\\
+CIS-4: Configuração segura & 3 & 0,85 & 0,80 & 0,90 & 0,35 & Persistence, Defense Evasion & 0,5701\\
+CIS-5: Gestão de contas & 3 & 0,85 & 0,75 & 0,85 & 0,30 & Privilege Escalation, Lateral Movement & 0,5731\\
+CIS-7: Gestão de vulnerabilidades & 4 & 0,90 & 0,85 & 0,90 & 0,40 & Initial Access, Execution & 0,6022\\
+CIS-9: E-mail e navegador & 2 & 0,80 & 0,70 & 0,80 & 0,25 & Initial Access, Execution & 0,5610\\
+CIS-10: Defesa contra malware & 3 & 0,85 & 0,90 & 0,85 & 0,20 & Execution, Collection, Exfiltration & 0,6557\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Família de instâncias.} Para estudar o crescimento usam-se os prefixos da lista com
+$n=3,4,5,6,7$ controles, sem aleatorização. O orçamento de cada tamanho é $B=\lfloor 0{,}45\sum_i c_i\rfloor$, de
+modo que cerca de metade do custo total cabe no orçamento e o problema não se torna trivial ($B=3,4,6,7,8$).
+
+%==========================================================================
+\section{Formulação matemática}
+%==========================================================================
+\begin{itemize}
+\item \textbf{Conjuntos:} $\mathcal C$ (controles, $|\mathcal C|=n$); $\mathcal A$ (ativos, 3); $\mathcal M$ (táticas
+ATT\&CK, 9).
+\item \textbf{Parâmetros:} $c_i\in\mathbb Z_{>0}$, $R_i\ge 0$ (Eq.~\ref{eq:valor}), $B\in\mathbb Z_{\ge0}$, $q_k\in[0,1]$,
+$m_{ik}\in\{0,1\}$, $V_{\min}=1{,}0$, $A_{\min}=0{,}6$.
+\item \textbf{Variáveis:} $x_i\in\{0,1\}$, $i\in\mathcal C$.
+\item \textbf{Função objetivo e restrição} (mochila 0--1):
+\begin{equation}
+\max_{x\in\{0,1\}^n}\; V(x)=\sum_{i\in\mathcal C}R_i x_i
+\quad\text{s.a.}\quad g(x)=\sum_{i\in\mathcal C}c_i x_i-B\le 0.
+\label{eq:mochila}
+\end{equation}
+\item \textbf{Aceitabilidade} (avaliada após a decodificação, como no artigo):
+$g_k(x)=\min\{1,\sum_i m_{ik}x_i\}$, $A(x)=\sum_k q_k g_k(x)/\sum_k q_k$, e o portfólio é \emph{aceitável} se
+$V(x)\ge V_{\min}$ e $A(x)\ge A_{\min}$. Incorporar essas condições ao QUBO exigiria linearizar $g_k$ e adicionar
+variáveis auxiliares e restrições; manter a mochila simples preserva uma única restrição e permite comparação direta
+com~\cite{sbseg,lanano}.
+\item \textbf{Interpretação:} $x^\ast$ é o conjunto de controles que entrega o maior valor de segurança possível
+sem estourar o orçamento. \textbf{No contexto do ODS 16}, uma solução ótima é a forma mais eficaz, dentro do recurso
+público disponível, de proteger a continuidade dos serviços e os dados dos cidadãos segundo o critério multicritério
+adotado. Se $x^\ast$ não for aceitável, a conclusão operacional é que o orçamento não alcança o nível mínimo de proteção.
+\end{itemize}
+
+%==========================================================================
+\section{Representação binária}
+%==========================================================================
+\[
+x_i=\begin{cases}1,&\text{se o controle } i \text{ é implantado},\\0,&\text{caso contrário,}\end{cases}
+\qquad
+s=\sum_{m=0}^{M-1}2^m y_m,\quad y_m\in\{0,1\},\quad M=\lceil\log_2(B+1)\rceil .
+\]
+As variáveis de decisão são naturalmente binárias. A desigualdade orçamentária é transformada em igualdade
+$\sum_i c_ix_i+s=B$ pela folga $s$, codificada em binário com $M$ variáveis auxiliares. O total é
+$N=n_{\text{decisão}}+n_{\text{auxiliar}}=n+M$ (Tabela~\ref{tab:instancias}). Cada variável corresponde a um qubit.
+Na notação de bitstrings do Qiskit (qubit 0 à direita), os $n$ bits da direita são os controles na ordem da
+Tabela~\ref{tab:controles} e os $M$ bits da esquerda são a folga.
+
+\begin{table}[H]
+\centering\small
+\caption{Características das instâncias. Lineares = campos $h_i\ne 0$; ZZ = acoplamentos $J_{ij}\ne0$;
+densidade = ZZ dividido por $N(N-1)/2$; escala = $\max|E|$ usada para normalizar o Hamiltoniano no circuito.}
+\label{tab:instancias}
+\begin{tabular}{@{}c c c c c c c c c c c@{}}
+\toprule
+$n$ & $B$ & $M$ & $N$ (qubits) & Restrições & Lineares & ZZ & Densidade & $\rho$ & Escala & Factíveis\\
+\midrule
+3 & 3 & 2 & 5  & 1 & 5  & 10 & 100\% & 2,770 & 134,0 & 4 / 8\\
+4 & 4 & 3 & 7  & 1 & 7  & 21 & 100\% & 3,343 & 562,7 & 6 / 16\\
+5 & 6 & 3 & 8  & 1 & 8  & 28 & 100\% & 3,945 & 884,8 & 14 / 32\\
+6 & 7 & 3 & 9  & 1 & 9  & 36 & 100\% & 4,506 & 1150,1 & 29 / 64\\
+7 & 8 & 4 & 11 & 1 & 11 & 55 & 100\% & 5,162 & 3485,4 & 51 / 128\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==========================================================================
+\section{Formulação QUBO}
+%==========================================================================
+Com a folga, a restrição é incorporada por penalidade quadrática:
+\begin{equation}
+Q(x,y)=\underbrace{-\sum_{i}R_ix_i}_{C(x)}+\rho\,\underbrace{\Bigl(\sum_i c_ix_i+\sum_{m=0}^{M-1}2^m y_m-B\Bigr)^2}_{P(x,y)} .
+\label{eq:qubo}
+\end{equation}
+Escrevendo $b=(x,y)\in\{0,1\}^N$ e $a=(c_1,\dots,c_n,2^0,\dots,2^{M-1})$, e usando $b_i^2=b_i$, obtém-se a forma
+triangular superior $Q(b)=b^\top \mathbf Q\, b+\rho B^2$ com
+\begin{equation}
+\mathbf Q_{ii}=\rho\,(a_i^2-2Ba_i)-R_i\,[i\le n],\qquad \mathbf Q_{ij}=2\rho\,a_ia_j\ (i<j).
+\end{equation}
+Essa é a construção usual de QUBO com penalidades~\cite{glover,lucas}. O quadrado da soma acopla \emph{todos} os pares de variáveis; por isso o QUBO é 100\% denso
+($N$ termos diagonais e $N(N-1)/2$ fora da diagonal: 66 coeficientes não nulos para $N=11$).
+
+\paragraph{Escolha e justificativa de $\rho$.} Adotou-se $\rho=1+\sum_iR_i$ (5,162 para 7 controles), seguindo a
+regra de~\cite{sbseg}. Para custos inteiros, qualquer estado com folga inconsistente tem $P\ge1$, logo
+$Q\ge\rho-V(x)>\sum_iR_i-V(x)\ge 0$, enquanto todo estado consistente tem $Q=-V(x)\le0$. Assim, \emph{toda} solução
+inválida tem energia maior que \emph{toda} solução válida. Uma condição mais fraca, $\rho>\max_iR_i$, também preserva o
+ótimo desta mochila (prova em \code{ANALISE\_MELHORIAS.md}); ela foi testada como variante (Apêndice~\ref{ap:extras}) e
+não alterou $\Popt$ de forma relevante.
+
+\paragraph{Verificação experimental.} Por enumeração exaustiva de todos os $2^N$ estados de cada instância verificou-se
+que: (i) o mínimo do QUBO é único, factível e sua parte de decisão coincide com o ótimo da programação dinâmica;
+(ii) o estado inválido de menor energia tem $Q=+1{,}57$ (3 controles) a $+2{,}75$ (7 controles), sempre acima de
+$0$; (iii) os estados de baixa energia são exatamente os portfólios factíveis com folga canônica, ordenados por
+$-V(x)$. Por exemplo, para 7 controles o segundo estado válido tem $Q=-1{,}8351$, contra $Q^\ast=-1{,}8557$.
+
+%==========================================================================
+\section{Conversão para Ising e construção do Hamiltoniano}
+%==========================================================================
+Substituindo $b_i=(1-z_i)/2$, $z_i\in\{-1,+1\}$ (autovalores de $Z_i$), obtém-se
+\begin{gather}
+H_C=\sum_{i=1}^{N}h_iZ_i+\sum_{i<j}J_{ij}Z_iZ_j+C,\nonumber\\
+J_{ij}=\frac{\mathbf Q_{ij}}{4}=\frac{\rho}{2}a_ia_j,\qquad
+h_i=-\frac{\mathbf Q_{ii}}{2}-\sum_{j\ne i}J_{ij}=\frac{R_i\,[i\le n]}{2}-\rho\,a_i D,
+\label{eq:ising}
+\end{gather}
+com $D=\tfrac12\sum_ja_j-B$ e $C=\rho B^2+\tfrac12\sum_i\mathbf Q_{ii}+\sum_{i<j}J_{ij}$, coerente com~\cite{sbseg}.
+Para a menor instância (3 controles, $B=3$, $a=(2,2,3,1,2)$, $\rho=2{,}7701$, $D=2$) os coeficientes são:
+
+\begin{table}[H]
+\centering\small
+\caption{Hamiltoniano de Ising da instância com 3 controles (qubits 0--2: CIS-1, CIS-2, CIS-4; qubits 3--4: folga
+$y_0,y_1$). Constante $C=25{,}4308$.}
+\label{tab:ising3}
+\begin{tabular}{@{}c c c c c c c@{}}
+\toprule
+$i$ & $h_i$ & $J_{i,0}$ & $J_{i,1}$ & $J_{i,2}$ & $J_{i,3}$ & $J_{i,4}$\\
+\midrule
+0 & $-10{,}7772$ & --- & 5,5402 & 8,3103 & 2,7701 & 5,5402\\
+1 & $-10{,}7835$ &  & --- & 8,3103 & 2,7701 & 5,5402\\
+2 & $-16{,}3355$ &  &  & --- & 4,1551 & 8,3103\\
+3 & $-5{,}5402$  &  &  &  & --- & 2,7701\\
+4 & $-11{,}0803$ &  &  &  &  & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Para 7 controles ($N=11$): $h_i\in[-371{,}7;\,-46{,}5]$, $J_{ij}\in[5{,}16;\,82{,}6]$, 11 termos lineares e
+55 interações $ZZ$ (Tabela~\ref{tab:instancias}). Note que o termo de valor contribui apenas $R_i/2\approx0{,}3$ para
+$h_i$, enquanto a penalidade contribui dezenas a centenas de unidades --- um fato central na análise de resultados
+(Seção~\ref{sec:escala}).
+
+\paragraph{Verificação.} A igualdade $\langle b|H_C|b\rangle=Q(b)$ foi verificada estado a estado para todas as
+instâncias (teste \code{test\_modelo.py} na instância completa e asserções em \code{relatorio/gerar\_figuras.py} para
+os cinco tamanhos; a suíte do repositório tem 22 testes, todos aprovados nesta revisão). Logo, o estado fundamental de
+$H_C$ é exatamente a solução ótima do QUBO.
+
+%==========================================================================
+\section{Construção do circuito QAOA}
+%==========================================================================
+O estado inicial é $|+\rangle^{\otimes N}$ (portas $H$). Para profundidade $p$,
+\begin{equation}
+|\boldsymbol\gamma,\boldsymbol\beta\rangle=\prod_{k=1}^{p}e^{-i\beta_kH_M}\,e^{-i\gamma_k H_C/s_E}\,|+\rangle^{\otimes N},
+\qquad H_M=\sum_{i}X_i ,
+\end{equation}
+em que $s_E=\max_b|Q(b)|$ normaliza o Hamiltoniano (Tabela~\ref{tab:instancias}); o valor é registrado em
+cada arquivo de resultado, e a normalização não altera o estado fundamental. Cada camada é decomposta em:
+\begin{itemize}
+\item $R_Z(2\gamma_k h_i/s_E)$ em cada qubit (campos locais);
+\item $R_{ZZ}(2\gamma_k J_{ij}/s_E)$ em cada par $i<j$ com $J_{ij}\ne0$ (todos os pares, pois o QUBO é denso);
+\item mixer $R_X(2\beta_k)$ em cada qubit; a constante $C$ vira fase global.
+\end{itemize}
+Ao final mede-se a base computacional. A Figura~\ref{fig:circuito} mostra o circuito lógico de 3 controles com os
+parâmetros otimizados ($\gamma=3{,}686$, $\beta=2{,}774$, semente 42); os desenhos de todos os circuitos, lógicos e
+transpilados, estão em \code{resultados/*/circuito\_logico.txt} e \code{circuito\_transpilado.txt}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{figuras/circuito_n3_p1.pdf}
+\caption{Circuito lógico QAOA ($p=1$) para 3 controles (5 qubits): $H$ (estado inicial), $R_Z$ (campos $h_i$),
+10 portas $R_{ZZ}$ (acoplamentos $J_{ij}$), mixer $R_X(2\beta)$ e medições.}
+\label{fig:circuito}
+\end{figure}
+
+%==========================================================================
+\section{Metodologia experimental}
+\label{sec:metodologia}
+%==========================================================================
+\paragraph{Ambiente.} Python 3 com NumPy 2.5.4, SciPy 1.18.1, Matplotlib 3.11.2, Qiskit 2.5.2~\cite{qiskit} e Qiskit Aer 0.17.2
+(\code{requirements-lock.txt}). Código principal: \code{projeto.py}.
+
+\paragraph{Protocolo.}
+\begin{enumerate}
+\item Instâncias com 3, 4, 5, 6 e 7 controles; $p=1$ em todas e $p=1,2,3$ na maior.
+\item Três repetições por configuração (sementes 42, 43, 44); em cada uma, dois pontos iniciais aleatórios
+$\gamma\sim U[0,2\pi)$, $\beta\sim U[0,\pi)$.
+\item Otimizador COBYLA~\cite{powell} (\code{rhobeg}=1, \code{tol}=$10^{-5}$, até 150 avaliações por início) minimizando
+$E(\boldsymbol\gamma,\boldsymbol\beta)=\langle\boldsymbol\gamma,\boldsymbol\beta|H_C|\boldsymbol\gamma,\boldsymbol\beta\rangle$,
+calculada por statevector exato em NumPy (validado contra o \code{Statevector} do Qiskit). Escolhe-se o início de menor
+energia final.
+\item \textbf{E1 --- ideal:} probabilidades exatas do statevector e 2048 shots por amostragem multinomial.
+\item \textbf{E2 --- ruído:} o circuito transpilado é executado no \code{AerSimulator} com \code{NoiseModel} sintético:
+erro despolarizante de 0,1\% em SX/X, 1\% em CX e erro de leitura de 2\%, 2048 shots. Usam-se os mesmos ângulos do
+ideal (sem reotimização), isolando o efeito da execução. O ruído foi aplicado à instância de 3 controles no estudo
+principal e à de 7 controles no estudo de redução (Seção~\ref{sec:ruido}).
+\item \textbf{Transpilação:} acoplamento linear entre os $N$ qubits, base $\{R_Z,\sqrt X,X,\mathrm{CX}\}$,
+nível de otimização 1 e semente do transpilador igual à semente da execução.
+\end{enumerate}
+O hardware real (E3) não foi utilizado; como referência externa, a Seção~\ref{sec:limite} discute os resultados de
+\cite{lanano} no processador \code{ibm\_kingston}.
+
+\paragraph{Métricas.} Sejam $\mathcal O$ os estados cuja parte de decisão é um portfólio ótimo (qualquer folga),
+$\mathcal F$ os estados cuja decisão respeita o orçamento, $\mathcal G$ o estado fundamental do QUBO (decisão ótima e
+folga canônica) e $\mathcal Q$ os estados com folga consistente ($\sum c_ix_i+s=B$). Então
+$\Popt=P(\mathcal O)$, $\Pfeas=P(\mathcal F)$, $\Pgs=P(\mathcal G)$, $\Pqubo=P(\mathcal Q)$ e
+$\Pac=P(\text{factível e aceitável})$. $\Popt$ e $\Pfeas$ medem a \emph{qualidade da decisão};
+$\Pgs$ e $\Pqubo$ medem a \emph{fidelidade da codificação}, distinção proposta em~\cite{lanano}. Valores ``exatos''
+vêm do statevector; os demais são frequências de shots. Também se registram a melhor bitstring, sua energia,
+a solução decodificada, o valor $V$, a razão $R_{\text{app}}=V(\hat x)/V^\ast$ do melhor portfólio factível amostrado e
+$N_{95}=\lceil\ln 0{,}05/\ln(1-\Popt)\rceil$, o número de shots necessário para observar o ótimo com 95\% de
+probabilidade. Como linha de base usa-se a \textbf{amostragem uniforme} ($|+\rangle^{\otimes N}$ medido diretamente).
+
+\paragraph{Critério de solução útil.} Antes de analisar o crescimento, define-se que uma instância é resolvida de forma
+\textbf{útil} quando, em todas as sementes: (U1) o melhor portfólio factível amostrado é ótimo ($R_{\text{app}}=1$);
+(U2) $\Pfeas\ge0{,}5$; e (U3) $N_{95}\le 2048$, isto é, o orçamento de shots é suficiente para encontrar o ótimo com
+95\% de confiança. O ganho sobre a amostragem uniforme é reportado à parte, pois é ele que indica contribuição do
+circuito.
+
+\paragraph{Reprodutibilidade.} O arquivo \code{relatorio/reprodutibilidade.csv} lista, para cada uma das 24 execuções,
+os campos exigidos na seção 26 do enunciado (ODS, problema, instância, número de variáveis e qubits, $\rho$, $p$,
+$\boldsymbol\gamma$, $\boldsymbol\beta$, otimizador, avaliações, shots, backend, semente, nível de otimização). Os dados
+brutos (contagens por bitstring, modelos QUBO/Ising em NPZ, curvas de energia e histogramas) estão em
+\code{resultados/}. As métricas derivadas e figuras deste relatório são geradas por
+\code{relatorio/gerar\_figuras.py}, que apenas relê esses arquivos.
+
+%==========================================================================
+\section{Solução clássica de referência}
+%==========================================================================
+Cada instância foi resolvida por enumeração exaustiva dos $2^N$ estados (que também fornece $E^\ast$ e os conjuntos
+$\mathcal O,\mathcal F,\mathcal G$) e, para a instância completa, por programação dinâmica $O(nB)$ (\code{classico.py},
+0,33~ms).
+
+\begin{table}[H]
+\centering\small
+\caption{Solução clássica de referência. Bitstring do estado fundamental na ordem do Qiskit (folga | controles).}
+\label{tab:classico}
+\begin{tabular}{@{}c l c c c c c c@{}}
+\toprule
+$n$ & Portfólio ótimo $x^\ast$ & Custo / $B$ & $V^\ast$ & $E^\ast$ & $A(x^\ast)$ & Aceitável & Estado fundamental\\
+\midrule
+3 & CIS-1 & 2 / 3 & 0,6063 & $-0{,}6063$ & 0,221 & não$^\dagger$ & \code{01|001}\\
+4 & CIS-1, CIS-2 & 4 / 4 & 1,2000 & $-1{,}2000$ & 0,456 & não$^\dagger$ & \code{000|0011}\\
+5 & CIS-1, CIS-7 & 6 / 6 & 1,2085 & $-1{,}2085$ & 0,353 & não$^\dagger$ & \code{000|10001}\\
+6 & CIS-1, CIS-2, CIS-5 & 7 / 7 & 1,7731 & $-1{,}7731$ & 0,691 & sim & \code{000|001011}\\
+7 & CIS-1, CIS-2, CIS-10 & 7 / 8 & 1,8557 & $-1{,}8557$ & 0,662 & sim & \code{0001|1000011}\\
+\bottomrule
+\multicolumn{8}{@{}l}{\footnotesize $^\dagger$ Nenhum portfólio factível dessa instância atinge simultaneamente $V\ge1$ e $A\ge0{,}6$.}
+\end{tabular}
+\end{table}
+
+%==========================================================================
+\section{Resultados experimentais}
+%==========================================================================
+\subsection{Otimização dos parâmetros}
+A Tabela~\ref{tab:otim} resume a otimização para a semente 42 (as demais estão em \code{reprodutibilidade.csv}).
+Em todas as 48 otimizações (24 execuções $\times$ 2 inícios) o COBYLA terminou por atingir o limite de 150 avaliações
+(``\textit{evaluated MAXFUN times}''), sem satisfazer a tolerância; a energia esperada se estabiliza nas primeiras
+dezenas de avaliações e depois varia pouco (Figura~\ref{fig:energia}), mas a otimização não pode ser considerada
+convergida.
+
+\begin{table}[H]
+\centering\small
+\caption{Parâmetros e energias da otimização (semente 42, início escolhido). Avaliações = total dos dois inícios.
+$E_0$ e $E_f$ são valores de $\langle H_C\rangle$ no Hamiltoniano não normalizado.}
+\label{tab:otim}
+\begin{tabular}{@{}c c l l c r r c@{}}
+\toprule
+$n$ & $p$ & $(\boldsymbol\gamma,\boldsymbol\beta)$ iniciais & $(\boldsymbol\gamma,\boldsymbol\beta)$ finais & Aval. & $E_0$ & $E_f$ & $t_{\text{otim}}$ (s)\\
+\midrule
+3 & 1 & (4,863; 1,379) & (3,686; 2,774) & 300 & 30,92 & 6,12 & 0,334\\
+4 & 1 & (5,395; 2,191) & (5,182; 2,705) & 300 & 61,35 & 18,11 & 0,358\\
+5 & 1 & (5,395; 2,191) & (5,416; 2,756) & 300 & 117,50 & 25,40 & 0,346\\
+6 & 1 & (5,395; 2,191) & (5,706; 2,770) & 300 & 149,35 & 29,38 & 0,360\\
+7 & 1 & (5,395; 2,191) & (6,663; 2,655) & 300 & 247,25 & 90,97 & 0,422\\
+7 & 2 & $\gamma$(0,592; 6,130) $\beta$(2,391; 2,469) & $\gamma$(0,961; 6,130) $\beta$(3,822; 2,578) & 300 & 134,50 & 81,56 & 0,518\\
+7 & 3 & $\gamma$(4,863; 2,758; 5,395) & $\gamma$(5,724; 2,828; 6,503) & 300 & 196,10 & 66,81 & 0,627\\
+  &   & $\beta$(2,191; 0,296; 3,065) & $\beta$(2,315; 0,117; 2,752) & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{figuras/energia_n3_p1.png}\hfill
+\includegraphics[width=0.49\linewidth]{figuras/energia_n7_p1.png}
+\caption{Energia esperada $\times$ avaliação da função objetivo (semente 42, $p=1$) para 3 controles (esq.) e
+7 controles (dir.); linha tracejada: $E^\ast$. Mesmo no final, $\langle H_C\rangle$ fica muito acima de $E^\ast$
+(6,1 contra $-0{,}6$; 91 contra $-1{,}9$), porque o estado QAOA ainda distribui massa por estados penalizados.}
+\label{fig:energia}
+\end{figure}
+
+\subsection{Qualidade da solução e comparação com a referência clássica}
+\begin{table}[H]
+\centering\small
+\caption{Comparação entre solução clássica e QAOA ($p=1$, ideal; média de 3 sementes). ``QAOA'' é o melhor portfólio
+factível amostrado em 2048 shots; $\Eqaoa$ é a menor energia QUBO medida.}
+\label{tab:comparacao}
+\begin{tabular}{@{}c l l c c c c@{}}
+\toprule
+Instância & Clássico & QAOA & $E^\ast$ & $\Eqaoa$ & $\Popt$ & $\Pfeas$\\
+\midrule
+$n_1=3$ & CIS-1 & CIS-1 (3/3) & $-0{,}6063$ & $-0{,}6063$ & 0,205 & 0,793\\
+$n_2=4$ & CIS-1, 2 & CIS-1, 2 (3/3) & $-1{,}2000$ & $-1{,}2000$ & 0,067 & 0,739\\
+$n_3=5$ & CIS-1, 7 & CIS-1, 7 (3/3) & $-1{,}2085$ & $-1{,}2085$ & 0,040 & 0,780\\
+$n_4=6$ & CIS-1, 2, 5 & CIS-1, 2, 5 (3/3) & $-1{,}7731$ & $-1{,}7731$ & 0,015 & 0,790\\
+$n_5=7$ & CIS-1, 2, 10 & CIS-1, 2, 10 (3/3) & $-1{,}8557$ & $-1{,}8557$ & 0,010 & 0,790\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Comparação de desempenho.} A Figura~\ref{fig:desempenho} compara o QAOA com a solução exata, com uma
+heurística gulosa e com a amostragem aleatória, em todos os tamanhos:
+\begin{itemize}
+\item \textbf{Qualidade da decisão:} o melhor portfólio entre 2048 shots iguala o ótimo da programação dinâmica em todos
+os tamanhos, enquanto a heurística gulosa por valor/custo perde até 5,1\% (7 controles). Já a amostra factível
+\emph{típica} do QAOA vale de 41\% a 74\% do ótimo e fica abaixo da média de um portfólio factível sorteado
+(49\% a 73\%) em quatro dos cinco tamanhos.
+\item \textbf{Probabilidade do ótimo e shots necessários:} as curvas do QAOA e da amostragem aleatória quase se
+sobrepõem. Para ver o ótimo com 95\% de chance em 7 controles, o QAOA precisa de 308 shots e o sorteio aleatório, de
+382; ambos ficam abaixo dos 2048 usados.
+\item \textbf{Tempo:} a programação dinâmica resolve cada instância em 0,1 a 0,3~ms, de três a quatro ordens de
+grandeza menos que a execução simulada do QAOA (0,6 a 0,8~s), sem contar fila e execução em hardware real.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/comparacao_desempenho.pdf}
+\caption{Comparação de desempenho por tamanho da instância ($p=1$, ideal, média de 3 sementes): qualidade da decisão
+relativa ao ótimo, probabilidade de amostrar o ótimo, shots para observá-lo com 95\% de chance e tempo (escala log).
+Tempos da programação dinâmica registrados no estudo de redução; tempos do QAOA medidos na simulação clássica. Dados em
+\code{relatorio/comparacao\_desempenho.csv}.}
+\label{fig:desempenho}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Métricas de qualidade (média $\pm$ desvio padrão entre 3 sementes; ``ex.'' = probabilidade exata do
+statevector). Entre parênteses, o valor da amostragem uniforme. $N_{95}$ calculado com $\Popt$ exata.}
+\label{tab:qualidade}\footnotesize
+\begin{tabular}{@{}c c c c c c c c c@{}}
+\toprule
+$n$ & $p$ & $\Popt$ (shots) & $\Popt$ ex. & $\Pgs$ ex. & $\Pfeas$ (shots) & $\Pqubo$ ex. & $\Pac$ & $N_{95}$\\
+\midrule
+3 & 1 & $0{,}205\pm0{,}010$ & 0,204 (0,125) & 0,0645 (0,0313) & $0{,}793\pm0{,}005$ (0,500) & 0,275 (0,125) & --- & 14\\
+4 & 1 & $0{,}067\pm0{,}007$ & 0,064 (0,063) & 0,0226 (0,0078) & $0{,}739\pm0{,}005$ (0,375) & 0,154 (0,047) & --- & 46\\
+5 & 1 & $0{,}040\pm0{,}002$ & 0,040 (0,031) & 0,0119 (0,0039) & $0{,}780\pm0{,}017$ (0,438) & 0,151 (0,055) & --- & 73\\
+6 & 1 & $0{,}015\pm0{,}001$ & 0,017 (0,016) & 0,0049 (0,0020) & $0{,}790\pm0{,}013$ (0,453) & 0,150 (0,057) & 0,031 & 172\\
+7 & 1 & $0{,}010\pm0{,}002$ & 0,0097 (0,0078) & 0,0017 (0,0005) & $0{,}790\pm0{,}008$ (0,398) & 0,098 (0,025) & 0,086 & 308\\
+7 & 2 & $0{,}007\pm0{,}002$ & 0,0095 & 0,0019 & $0{,}814\pm0{,}029$ & 0,105 & 0,070 & 313\\
+7 & 3 & $0{,}011\pm0{,}001$ & 0,0102 & 0,0022 & $0{,}822\pm0{,}009$ & 0,115 & 0,089 & 291\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Três observações:
+\begin{enumerate}
+\item \textbf{A decisão é sempre recuperada.} Em todas as 24 execuções (incluindo as com ruído) o melhor portfólio
+factível amostrado é o ótimo ($R_{\text{app}}=1$). O estado fundamental completo do QUBO foi observado em 23/24; a
+exceção ($n=7$, $p=2$, semente 43) amostrou o portfólio ótimo apenas com folga não canônica --- o mesmo fenômeno de
+``fidelidade de decisão maior que fidelidade de codificação'' relatado em~\cite{lanano}.
+\item \textbf{O ganho em factibilidade é real; o ganho em otimalidade é pequeno.} $\Pfeas$ fica entre 1,6 e 2,0 vezes o
+valor uniforme e $\Pqubo$ entre 2,2 e 3,9 vezes; já $\Popt$ fica só 1,0--1,6 vezes acima do uniforme.
+\item \textbf{$\Popt$ cai com o tamanho} (0,204 $\to$ 0,0097), acompanhando de perto a queda da amostragem uniforme
+($1/2^n$). $N_{95}$ cresce de 14 para 308 shots.
+\end{enumerate}
+
+\subsection{Análise das medições}
+\label{sec:medicoes}
+A Figura~\ref{fig:histograma} agrega as 2048 medições da maior instância por portfólio decodificado (somando as 16
+configurações de folga), separando soluções ótima, subótimas factíveis e não factíveis; os histogramas por bitstring
+de cada execução estão em \code{resultados/*/histograma.png}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/histograma_portfolios_n7.pdf}
+\caption{Distribuição medida por portfólio (7 controles, $p=1$, ideal, semente 42). Verde: ótimo (CIS-1, CIS-2, CIS-10);
+azul: factíveis subótimos ordenados por valor decrescente; laranja: inviáveis. Linha tracejada: expectativa sob
+amostragem uniforme. O QAOA concentra massa nos portfólios factíveis \emph{baratos} (direita do bloco azul), não nos
+de maior valor.}
+\label{fig:histograma}
+\end{figure}
+
+\paragraph{O estado de menor energia foi também o de maior probabilidade?} \textbf{Não, em nenhuma das 24 execuções.}
+Na instância de 7 controles, o portfólio decodificado mais frequente foi o \emph{vazio} (5,4\% dos shots, contra 0,8\%
+do ótimo na semente 42), e a bitstring mais frequente dessa semente foi \code{1000|0000000} (nenhum controle, folga
+$s=8$, energia 0). Com 3
+controles, o mais frequente foi um portfólio de controle único (CIS-4, CIS-2 ou CIS-1, $\approx$21\%). A explicação é
+quantitativa (Seção~\ref{sec:escala}): com a penalidade dominando a escala de energia, o circuito com $p=1$ favorece
+estados com pequena violação de orçamento --- e há muito mais maneiras de cumprir o orçamento com portfólios baratos ---,
+mas é praticamente insensível ao valor $V(x)$. Por isso o valor médio das amostras factíveis do QAOA (1,093) é
+\emph{menor} que o de um portfólio factível sorteado uniformemente (1,339). O ótimo aparece porque 2048 shots exploram
+bem um espaço de 128 portfólios, e a seleção do melhor é feita classicamente na decodificação.
+
+\subsection{Influência da profundidade \texorpdfstring{$p$}{p}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/influencia_p_n7.pdf}
+\caption{Efeito de $p$ na instância de 7 controles (11 qubits): probabilidades exatas, gates de dois qubits após
+transpilação e tempo de otimização (média $\pm$ desvio padrão de 3 sementes).}
+\label{fig:p}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Influência de $p$ (7 controles, médias de 3 sementes).}
+\label{tab:p}
+\begin{tabular}{@{}c c c c c c c c@{}}
+\toprule
+$p$ & $\langle H_C\rangle$ final & $\Popt$ ex. & $\Pfeas$ ex. & Prof. lógica & Prof. transp. & 2q transp. & $t_{\text{otim}}$ (s)\\
+\midrule
+1 & 93,00 & 0,0097 & 0,776 & 22 & $154{,}7\pm5{,}6$ & $245\pm19$ & 0,418\\
+2 & 78,52 & 0,0095 & 0,814 & 35 & $279{,}0\pm4{,}3$ & $483\pm9$ & 0,521\\
+3 & 64,81 & 0,0102 & 0,816 & 48 & $395{,}0\pm2{,}4$ & $728\pm18$ & 0,621\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Aumentar $p$ reduziu a energia esperada (93 $\to$ 65) e elevou $\Pfeas$ em 4 pontos percentuais, mas
+\textbf{não melhorou $\Popt$ de forma significativa} (variação menor que a dispersão entre sementes). O custo foi
+dobrar e triplicar os gates de dois qubits (245 $\to$ 728) e a profundidade transpilada, com $+49\%$ de tempo de
+otimização. Como o limite de avaliações foi o mesmo para 2, 4 e 6 parâmetros e o COBYLA não convergiu, parte da
+ausência de ganho pode ser subotimização dos ângulos.
+
+%==========================================================================
+\section{Análise de escalabilidade}
+\label{sec:escala}
+%==========================================================================
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/escalabilidade.pdf}
+\caption{Escalabilidade ($p=1$, ideal, média $\pm$ desvio padrão de 3 sementes): qubits, profundidade, gates de dois
+qubits, $\Popt$ (escala log), $\Pfeas$ e tempo $\times$ tamanho da instância. Linhas tracejadas em $\Popt$ e $\Pfeas$:
+amostragem uniforme.}
+\label{fig:escala}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Recursos quânticos por tamanho ($p=1$). Gates excluem medições e barreiras; a profundidade transpilada inclui
+medições. 2q lógicos são $R_{ZZ}$; 2q transpilados são CX.}
+\label{tab:recursos}
+\begin{tabular}{@{}c c c c c c c c c c@{}}
+\toprule
+& & \multicolumn{3}{c}{Lógico} & \multicolumn{3}{c}{Transpilado} & & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+$n$ & Qubits & Prof. & Gates & 2q ($R_{ZZ}$) & Prof. & Gates & 2q (CX) & CX/$R_{ZZ}$ & $t_{\text{exec}}$ (s)\\
+\midrule
+3 & 5  & 10 & 25 & 10 & $53{,}7\pm0{,}9$ & $85\pm2$ & $35\pm2$ & 3,5 & 0,65\\
+4 & 7  & 14 & 42 & 21 & $87{,}7\pm0{,}9$ & $162\pm3$ & $85\pm3$ & 4,1 & 0,64\\
+5 & 8  & 16 & 52 & 28 & $105{,}3\pm0{,}9$ & $208\pm4$ & $116\pm4$ & 4,1 & 0,69\\
+6 & 9  & 18 & 63 & 36 & $123{,}7\pm7{,}7$ & $264\pm13$ & $156\pm13$ & 4,3 & 0,73\\
+7 & 11 & 22 & 88 & 55 & $154{,}7\pm5{,}6$ & $388\pm19$ & $245\pm19$ & 4,5 & 0,81\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Quais recursos crescem mais.} De 3 para 7 controles, os qubits crescem $2{,}2\times$ (5 $\to$ 11), a
+profundidade transpilada $2{,}9\times$, os $R_{ZZ}$ lógicos $5{,}5\times$ (crescimento quadrático $N(N-1)/2$, consequência
+direta da penalidade densa) e os \textbf{CX transpilados $6{,}9\times$} --- o recurso de crescimento mais significativo.
+A razão CX/$R_{ZZ}$ sobe de 3,5 para 4,5 porque, além dos 2 CX mínimos por $R_{ZZ}$, a topologia linear exige SWAPs
+cada vez mais longos. Os tempos (0,33--0,42 s de otimização; 0,65--0,81 s por execução) são dominados pela sobrecarga de
+Python e não são indicativos de hardware; a simulação exata cresce como $2^N$ e o código limita-se a 20 qubits.
+
+\paragraph{Por que $\Popt$ cai: a escala da penalidade.} No circuito, a fase aplicada a um estado é
+$\gamma\,Q(b)/s_E$. Para 7 controles, $s_E=3485$ e $\gamma^\ast\approx6{,}66$: a diferença de fase entre o ótimo
+($Q=-1{,}856$) e o portfólio vazio ($Q=0$) é $6{,}66\times1{,}856/3485\approx0{,}004$~rad, e entre o ótimo e o segundo
+melhor portfólio é $\approx4\times10^{-5}$~rad. O valor do ótimo equivale a $5\times10^{-4}$ da escala de energia e a
+diferença para o segundo melhor a $6\times10^{-6}$ (para 3 controles, $9\times10^{-5}$), enquanto violações grandes do
+orçamento produzem fases de ordem 1. Com $p=1$ e $\gamma$ na faixa usual, o
+circuito separa estados pelo tamanho da violação (daí $\Pfeas$ e $\Pqubo$ acima do uniforme), mas é quase cego ao valor
+(daí $\Popt\approx$ uniforme). Para dar fase de ordem 1 ao termo de valor seria preciso $\gamma\sim10^3$, região em que a
+penalidade torna a paisagem de energia altamente oscilatória. Testes complementares com penalidade menor, CVaR e
+reescala dos coeficientes não alteraram esse quadro (Apêndice~\ref{ap:extras}).
+
+\paragraph{Instâncias maiores.} O estudo de redução já armazenado (\code{resultados\_reducao/}) executou o QAOA completo
+($p=1$, 3 sementes, $\rho=\max_iR_i+0{,}05$, até 100 avaliações por início) em instâncias adicionais, incluindo
+controles sintéticos independentes. Os resultados (Tabela~\ref{tab:maiores}) estendem a série até 14 qubits.
+
+\begin{table}[H]
+\centering\small
+\caption{QAOA completo em instâncias adicionais (\code{resultados\_reducao/}; configuração diferente do estudo
+principal). Ótimo = execuções em que o portfólio ótimo foi amostrado em 2048 shots.}
+\label{tab:maiores}
+\begin{tabular}{@{}l c c c c c c c c@{}}
+\toprule
+Instância & $n$ & $B$ & Qubits & CX (média) & $\Popt$ ex. (uniforme) & $\Pfeas$ ex. & $N_{95}$ & Ótimo\\
+\midrule
+prefixo\_7 (base) & 7 & 8 & 11 & 245 & 0,0096 (0,0078) & 0,790 & 312 & 3/3\\
+sintético\_8 & 8 & 4 & 11 & 245 & 0,0062 (0,0039) & 0,566 & 478 & 3/3\\
+todos\_cabem ($B\ge\sum c$) & 7 & 19 & 12 & 286 & 0,0069 (0,0078) & 1,000 & 431 & 3/3\\
+custos $\times5$ & 7 & 42 & 13 & 342 & 0,0099 (0,0078) & 0,808 & 300 & 3/3\\
+sintético\_10 & 10 & 10 & 14 & 429 & 0,0010 (0,0010) & 0,783 & 2901 & \textbf{1/3}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Maior instância útil e limite experimental}
+\label{sec:limite}
+Pelo critério U1--U3, todas as instâncias de 3 a 7 controles foram resolvidas de forma útil, assim como as variantes de
+7 controles com 12 e 13 qubits. A \textbf{maior instância útil} é a de 7 controles (Tabela~\ref{tab:maior}). Na
+instância sintética de 10 controles (14 qubits), $\Popt=0{,}0010$ coincide com o valor uniforme, $N_{95}\approx2900>2048$
+e o ótimo foi observado em apenas 1 de 3 execuções (nas outras, o melhor portfólio atingiu 99,955\% do ótimo):
+\textbf{é o ponto em que o crescimento provoca degradação significativa} sob este protocolo. Sete controles é também o
+limite da base ilustrativa disponível; não se trata de um limite físico do QAOA.
+
+\begin{table}[H]
+\centering\small
+\caption{Maior instância considerada útil (7 controles, $p=1$, ideal; médias de 3 sementes).}
+\label{tab:maior}
+\begin{tabular}{@{}l l@{}}
+\toprule
+Campo & Valor\\
+\midrule
+ODS relacionado & ODS 16 (metas 16.6, 16.10 e 16.a)\\
+Problema & Seleção de controles CIS sob orçamento (mochila 0--1)\\
+Tamanho da instância & 7 controles, orçamento $B=8$\\
+Número de variáveis & 11 (7 de decisão + 4 de folga)\\
+Número de qubits & 11\\
+Solução clássica & CIS-1, CIS-2, CIS-10 (custo 7, $V^\ast=1{,}8557$, $A=0{,}662$)\\
+Solução QAOA & CIS-1, CIS-2, CIS-10 (3/3 sementes)\\
+Energia clássica $E^\ast$ & $-1{,}8557$\\
+Energia QAOA (melhor medida) & $-1{,}8557$ (3/3 sementes)\\
+$\Popt$ & 0,0101 (shots); 0,0097 (exata); uniforme 0,0078\\
+$\Pfeas$ & 0,790 (shots); 0,776 (exata); uniforme 0,398\\
+Profundidade & 22 (lógica); $154{,}7\pm5{,}6$ (transpilada)\\
+Gates totais & 88 (lógicos); $388\pm19$ (transpilados)\\
+Gates de dois qubits & 55 $R_{ZZ}$; $245\pm19$ CX\\
+Interações $ZZ$ & 55\\
+Número de shots & 2048\\
+Tempo de otimização & 0,42 s (300 avaliações, statevector NumPy)\\
+Tempo de execução & 0,81 s (pipeline completo por execução)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Fator limitante principal.} Neste estudo, \textbf{a queda de $\Popt$ causada pela codificação por penalidade
+densa} é o fator que primeiro limita a utilidade: $\Popt$ cai como a amostragem uniforme e, a partir de $\sim$14 qubits,
+o orçamento de shots deixa de garantir o ótimo. Do lado dos recursos, o crescimento quadrático de interações $ZZ$ e de
+CX após roteamento é o fator que limitaria a execução em hardware. Em~\cite{lanano}, com o mesmo modelo no processador
+\code{ibm\_kingston}, estados QUBO-factíveis deixaram de ser observados a partir de 60 qubits e decisões factíveis a
+partir de 80 qubits, com 55\,062 CZ em 156 qubits --- fronteiras coerentes com o diagnóstico de que penalidade densa e
+roteamento dominam o custo. A memória do simulador ($2^N$ amplitudes) limita apenas a verificação exata, não a amostragem.
+
+%==========================================================================
+\section{Análise de ruído e transpilation}
+\label{sec:ruido}
+%==========================================================================
+\subsection{Circuito antes e depois da transpilation}
+\begin{table}[H]
+\centering\small
+\caption{Circuito lógico versus transpilado (semente 42, $p=1$, acoplamento linear, base $R_Z$/SX/X/CX).}
+\label{tab:transp}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+& \multicolumn{2}{c}{3 controles} & \multicolumn{2}{c}{7 controles}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Métrica & Antes & Depois & Antes & Depois\\
+\midrule
+Qubits & 5 & 5 & 11 & 11\\
+Profundidade & 10 & 55 & 22 & 160\\
+Gates & 25 & 88 & 88 & 404\\
+Gates de dois qubits & 10 ($R_{ZZ}$) & 38 (CX) & 55 ($R_{ZZ}$) & 261 (CX)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A adaptação à topologia aumenta o custo por três motivos: (i) $R_{ZZ}$ não é nativo e vira CX--$R_Z$--CX (2 CX);
+$H$ e $R_X$ viram sequências de $R_Z$ e $\sqrt X$; (ii) o QUBO denso exige interação entre \emph{todos} os pares, mas no
+acoplamento linear só vizinhos interagem, e cada interação distante requer SWAPs (3 CX cada); (iii) SWAPs serializam
+operações que seriam paralelas, aumentando a profundidade ($7{,}3\times$ para 7 controles). Para 7 controles, dos 261 CX,
+110 implementam as 55 interações e $\approx$151 são roteamento. Em hardware, cada CX extra é uma fonte adicional de erro e
+de decoerência.
+
+\subsection{Efeito do ruído}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figuras/ruido.pdf}
+\caption{Ideal $\times$ ruído sintético (frequências em 2048 shots, média de 3 sementes, mesmos ângulos). 3 controles:
+estudo principal ($\rho=1+\sum R$). 7 controles: QAOA completo do estudo de redução ($\rho=\max R+0{,}05$).}
+\label{fig:ruido}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Comparação $P^{\text{ideal}}$ versus $P^{\text{noise}}$ (frequências, média de 3 sementes).}
+\label{tab:ruido}
+\begin{tabular}{@{}l c c c c c c@{}}
+\toprule
+Instância & CX & $\Popt^{\text{ideal}}$ & $\Popt^{\text{noise}}$ & $\Pfeas^{\text{ideal}}$ & $\Pfeas^{\text{noise}}$ & $\Pgs^{\text{ideal}}\to\Pgs^{\text{noise}}$\\
+\midrule
+3 controles (5 qubits) & 35 & 0,205 & 0,193 & 0,793 & 0,736 & 0,065 $\to$ 0,053\\
+7 controles (11 qubits) & 245 & 0,0106 & 0,0107 & 0,792 & 0,624 & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Em 5 qubits o ruído reduziu $\Popt$ em 6\% (relativo) e $\Pfeas$ em 5,7 pontos percentuais. Em 11 qubits, $\Pfeas$
+caiu 16,7 pontos, enquanto $\Popt$ não mudou. A interpretação considera:
+\begin{itemize}
+\item \textbf{Gates de dois qubits e profundidade:} com $\approx$1\% de erro por CX, a probabilidade de um shot sem
+nenhum erro de CX é $\approx0{,}72$ com 35 CX e $\approx0{,}10$ com 245 CX. A degradação cresce com a contagem de CX,
+que cresce com $N^2$.
+\item \textbf{Erros de leitura:} 2\% por qubit dão $0{,}98^{N}$ de leituras corretas (0,90 em 5 qubits; 0,80 em 11).
+\item \textbf{Conectividade e transpilation:} todo CX de roteamento é ruído adicional sem contribuição algorítmica.
+\item \textbf{Por que $\Popt$ não caiu em 11 qubits:} o ruído despolarizante empurra a distribuição para a uniforme; como
+$\Popt$ ideal já estava próxima do uniforme (0,0096 contra 0,0078), não havia concentração a perder. A estrutura que o
+circuito realmente criou --- a factibilidade --- é o que se degrada.
+\item \textbf{Decoerência:} o modelo usado \emph{não} inclui relaxação $T_1/T_2$ dependente do tempo nem
+calibração de um dispositivo real; é um modelo sintético de erros de porta e leitura. Os resultados de~\cite{lanano}
+com FakeKingston e \code{ibm\_kingston} indicam que o hardware real degrada mais que um emulador estruturalmente idêntico.
+\end{itemize}
+
+%==========================================================================
+\section{Avaliação quantitativa do resultado no contexto do ODS}
+\label{sec:odsquant}
+%==========================================================================
+O portfólio ótimo (CIS-1, CIS-2, CIS-10) --- obtido pela DP e também como melhor amostra do QAOA em todas as execuções ---
+foi comparado com quatro cenários de referência que um órgão poderia adotar sem otimização, na instância de 7
+controles e $B=8$. Usa-se $\Delta=(V_{\text{otimizado}}-V_{\text{referência}})/V_{\text{referência}}\times100$ para o valor e a
+diferença em pontos percentuais (p.p.) para a cobertura.
+
+\begin{table}[H]
+\centering\small
+\caption{Cenário de referência $\times$ cenário otimizado (7 controles, $B=8$).}
+\label{tab:ods}
+\footnotesize
+\begin{tabular}{@{}l l c c c c c c@{}}
+\toprule
+Cenário & Controles & Custo & $V(x)$ & $A(x)$ & Táticas & Aceitável & $\Delta V$ / $\Delta A$\\
+\midrule
+Ordem numérica CIS & 1, 2, 4 & 7 & 1,770 & 0,559 & 5/9 & não & +4,8\% / +10,3 p.p.\\
+Guloso valor/custo & 1, 2, 9 & 6 & 1,761 & 0,456 & 4/9 & não & +5,4\% / +20,6 p.p.\\
+Factível aleatório (média) & --- & 5,8 & 1,339 & 0,477 & 4,1/9 & 20\% & +38,6\% / +18,5 p.p.\\
+Maior valor individual primeiro & 10, 1, 2 & 7 & 1,856 & 0,662 & 6/9 & sim & 0\% / 0 p.p.\\
+\textbf{Otimizado} & \textbf{1, 2, 10} & \textbf{7} & \textbf{1,856} & \textbf{0,662} & \textbf{6/9} & \textbf{sim} & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/cenarios_ods.pdf}
+\caption{Valor de segurança e cobertura ponderada de táticas por cenário; linhas tracejadas: limiares $V_{\min}=1$ e
+$A_{\min}=0{,}6$.}
+\label{fig:ods}
+\end{figure}
+
+\noindent Leitura no domínio da aplicação:
+\begin{itemize}
+\item Em relação à implantação ``na ordem dos controles'', o portfólio otimizado troca CIS-4 por CIS-10, com o
+\textbf{mesmo custo} (7 de 8 unidades, 87,5\% do orçamento): valor $+4{,}8\%$ e cobertura de $55{,}9\%$ para
+$66{,}2\%$: deixa de cobrir \emph{Defense Evasion}, mas passa a cobrir \emph{Collection} e \emph{Exfiltration} ---
+justamente as táticas ligadas ao vazamento de dados de cidadãos (meta 16.10). O cenário de referência \textbf{não} atinge a cobertura mínima; o otimizado atinge.
+\item Apenas 10 dos 51 portfólios factíveis são aceitáveis (20\%); escolher sem critério tem 80\% de chance de produzir
+proteção abaixo do mínimo.
+\item O portfólio otimizado não é o de maior cobertura possível (0,794 é alcançável), porque o objetivo é o valor
+multicritério; incluir $A(x)$ no objetivo é uma escolha de política institucional.
+\item A heurística ``maior valor primeiro'' encontra o mesmo ótimo nesta instância: \textbf{o benefício vem do modelo de
+otimização, não do processador quântico.}
+\end{itemize}
+
+%==========================================================================
+\section{Limitações}
+%==========================================================================
+\begin{itemize}
+\item \textbf{Dados sintéticos:} custos, eficácias, adesões, ativos e pesos são ilustrativos; o artigo~\cite{lanano}
+mostra como substituí-los por evidência pública (CIS/MITRE, Kaggle). Valores aditivos podem contar benefícios
+redundantes entre controles que cobrem a mesma tática.
+\item \textbf{Tamanho:} a base tem 7 controles; instâncias maiores (8 e 10) vêm do estudo de redução, com outra
+penalidade e limite de avaliações.
+\item \textbf{Otimização:} COBYLA atingiu o limite de avaliações em todas as execuções; não houve reotimização sob ruído
+nem estratégias de inicialização em camadas para $p>1$.
+\item \textbf{Ruído:} modelo sintético sem decoerência temporal nem calibração; topologia linear em vez de um mapa real
+(FakeProvider). Hardware real não foi usado.
+\item \textbf{Estatística:} três sementes; desvios padrão não são intervalos de confiança.
+\item \textbf{Aceitabilidade} é avaliada após a decodificação; o QUBO não garante portfólios aceitáveis.
+\item \textbf{Tempos} medem simulação clássica em Python e não estimam tempo em QPU.
+\end{itemize}
+
+%==========================================================================
+\section{Conclusão}
+%==========================================================================
+O trabalho implementou de ponta a ponta a cadeia ODS~16 $\to$ seleção de controles $\to$ mochila 0--1 $\to$ QUBO $\to$
+Ising $\to$ QAOA $\to$ portfólio $\to$ indicador, com referência clássica exata e verificação da equivalência
+QUBO--Ising. Até 7 controles (11 qubits), o QAOA com $p=1$ sempre amostrou o portfólio ótimo em 2048 shots e concentrou
+cerca de 79\% das medições em portfólios factíveis (duas vezes o uniforme). Contudo, a probabilidade do ótimo caiu de
+0,20 para 0,010 e ficou próxima da amostragem uniforme; aumentar $p$ triplicou os CX sem ganho em $\Popt$; e o ruído
+retirou 17 p.p. de factibilidade em 11 qubits. Em 14 qubits o ótimo deixou de ser encontrado de forma confiável.
+
+A resposta à questão central é, portanto: \textbf{nesta formulação, o QAOA produz decisões úteis até 7 controles
+(11--13 qubits), mas essa utilidade decorre sobretudo da amostragem e da decodificação clássica do melhor resultado,
+não de concentração de probabilidade no ótimo}. Os fatores limitantes são a escala da penalidade (que torna o circuito
+quase cego ao valor), a densidade da codificação (interações $ZZ$ quadráticas e roteamento) e o ruído de portas de dois
+qubits. Os experimentos complementares (Apêndice~\ref{ap:extras}) indicam caminhos: mixers que preservam a
+factibilidade elevam $\Popt$ ideal para 4--6\% mas multiplicam as portas, e um presolve certificado reduz qubits sem
+perder o ótimo. No contexto do ODS~16, a otimização entrega, com o mesmo orçamento, mais proteção ($+4{,}8\%$) e
+cobertura acima do mínimo ($+10{,}3$ p.p.) em relação à implantação sequencial --- um ganho que pertence ao modelo de
+decisão e que, no tamanho estudado, é obtido de forma mais simples e garantida por algoritmos clássicos. Não há evidência
+de vantagem quântica.
+
+\paragraph{Trabalhos futuros.} No futuro, os experimentos poderão ser repetidos com os dados do trabalho que antecedeu o
+artigo do LANANO, o estudo de Nascimento \textit{et al.}~\cite{sbseg} (SBSeg 2026), no lugar da instância sintética usada
+aqui. Isso permitiria comparar os resultados diretamente com a formulação original e verificar se as conclusões sobre a
+escala da penalidade, o crescimento e a utilidade se mantêm com parâmetros não ilustrativos.
+
+%==========================================================================
+\appendix
+\section{Respostas às questões Q1--Q22}
+\label{ap:respostas}
+%==========================================================================
+\begin{description}[style=nextline,leftmargin=0pt,font=\bfseries]
+\item[Q1. Qual ODS foi selecionado?] ODS 16 --- Paz, Justiça e Instituições Eficazes (metas 16.6, 16.10, 16.a);
+relação secundária com o ODS 9.
+\item[Q2. Qual problema real associado ao ODS foi modelado?] A escolha, por um órgão público, de quais CIS Controls
+implantar para proteger portal de serviços, base de dados de cidadãos e estações de atendimento, dentro de um orçamento
+de segurança fixo (Seção~\ref{sec:ods}).
+\item[Q3. Qual é a justificativa para o alinhamento?] Instituições eficazes e o acesso seguro à informação dependem de
+serviços digitais disponíveis e de dados protegidos; o modelo transforma essa necessidade em uma decisão orçamentária
+explícita e auditável, cujo resultado afeta diretamente a continuidade dos serviços e a proteção de dados
+(cadeia decisão $\to$ efeito $\to$ ODS na Seção~\ref{sec:ods}).
+\item[Q4. Qual grandeza relacionada ao ODS está sendo otimizada?] O valor de segurança $V(x)=\sum R_ix_i$ (proxy de
+redução de risco), com cobertura ponderada de táticas $A(x)$ e uso do orçamento como indicadores complementares.
+\item[Q5. Como o problema foi transformado em variáveis binárias?] $x_i=1$ se o controle $i$ é implantado; a folga
+$s=\sum_m2^my_m$ usa $M=\lceil\log_2(B+1)\rceil$ bits. Total $N=n+M$: 5, 7, 8, 9 e 11 qubits.
+\item[Q6. Qual é a função QUBO obtida?] $Q(x,y)=-\sum_iR_ix_i+\rho(\sum_ic_ix_i+\sum_m2^my_m-B)^2$, com
+$\mathbf Q_{ii}=\rho(a_i^2-2Ba_i)-R_i$, $\mathbf Q_{ij}=2\rho a_ia_j$; para 7 controles, 11 variáveis, 66 coeficientes
+não nulos, $\rho=5{,}162$ e offset $\rho B^2$.
+\item[Q7. Como as restrições foram incorporadas ao QUBO?] A desigualdade virou igualdade com folga binária e foi
+penalizada por $\rho(\cdot)^2$ com $\rho=1+\sum R_i$, que garante energia positiva para qualquer violação e energia
+$-V(x)\le0$ para soluções válidas (verificado por enumeração). As condições de aceitabilidade são avaliadas após a
+decodificação.
+\item[Q8. Como o QUBO foi transformado em Hamiltoniano de Ising?] Por $b_i=(1-Z_i)/2$, obtendo
+$J_{ij}=\rho a_ia_j/2$, $h_i=R_i/2-\rho a_iD$ e constante $C$ (Eq.~\ref{eq:ising}; Tabela~\ref{tab:ising3}),
+com igualdade de energias verificada estado a estado.
+\item[Q9. Qual é a relação entre os termos $Z_iZ_j$ e as operações do circuito?] Cada termo $J_{ij}Z_iZ_j$ gera uma porta
+$R_{ZZ}(2\gamma J_{ij}/s_E)$ entre os qubits $i$ e $j$ em cada camada; cada $h_iZ_i$ gera $R_Z(2\gamma h_i/s_E)$. Como o
+QUBO é denso, há $N(N-1)/2$ portas $R_{ZZ}$ por camada (55 em 11 qubits), cada uma compilada em 2 CX mais SWAPs de
+roteamento (245 CX em média).
+\item[Q10. Qual foi a solução clássica de referência?] Para 7 controles: CIS-1, CIS-2 e CIS-10, custo 7 de 8,
+$V^\ast=1{,}8557$, $E^\ast=-1{,}8557$, cobertura 0,662, aceitável (Tabela~\ref{tab:classico}).
+\item[Q11. Qual foi a melhor solução encontrada pelo QAOA?] O mesmo portfólio ótimo, em todas as 24 execuções
+(Tabela~\ref{tab:comparacao}); o estado fundamental completo foi medido em 23 de 24.
+\item[Q12. Qual foi $\Popt$?] 0,205; 0,067; 0,040; 0,015; 0,010 para 3--7 controles ($p=1$, ideal), contra
+0,125--0,0078 na amostragem uniforme; 0,0065--0,0112 para $p=2,3$ em 7 controles (Tabela~\ref{tab:qualidade}).
+\item[Q13. Qual foi $\Pfeas$?] Entre 0,74 e 0,82 em todas as instâncias ideais (cerca de 2$\times$ o uniforme); 0,736 e
+0,624 sob ruído em 5 e 11 qubits.
+\item[Q14. Como o aumento da instância afetou a qualidade da solução?] $\Popt$ caiu cerca de 20$\times$ de 3 para 7
+controles, acompanhando a amostragem uniforme; $\Pfeas$ ficou estável; o melhor portfólio amostrado permaneceu ótimo até
+13 qubits; em 14 qubits só 1 de 3 execuções o encontrou.
+\item[Q15. Como o aumento da instância afetou profundidade e gates de dois qubits?] $R_{ZZ}$ lógicos de 10 para 55
+(quadrático); CX transpilados de 35 para 245 ($6{,}9\times$); profundidade transpilada de 54 para 155 ($2{,}9\times$);
+em 14 qubits, $\approx$429 CX (Tabelas~\ref{tab:recursos} e~\ref{tab:maiores}).
+\item[Q16. Qual foi o impacto do ruído?] Em 5 qubits: $\Popt$ $-6\%$ relativo e $\Pfeas$ $-5{,}7$ p.p. Em 11 qubits:
+$\Pfeas$ $-16{,}7$ p.p. e $\Popt$ inalterada, porque já estava no nível uniforme; o ruído destrói principalmente a
+concentração em soluções factíveis (Seção~\ref{sec:ruido}).
+\item[Q17. Qual foi o impacto da transpilation?] Para 7 controles, profundidade $22\to160$, gates $88\to404$ e
+2q $55\to261$; cerca de 58\% dos CX são roteamento devido à topologia linear e ao QUBO denso.
+\item[Q18. O aumento de $p$ produziu melhorias? Qual foi o custo?] Reduziu $\langle H_C\rangle$ (93 $\to$ 65) e elevou
+$\Pfeas$ em 4 p.p., mas não melhorou $\Popt$ de forma significativa. Custo: CX $245\to483\to728$, profundidade
+$155\to279\to395$ e tempo de otimização $+24\%$ e $+49\%$.
+\item[Q19. Qual foi a maior instância considerada útil?] 7 controles (11 qubits; 13 na variante com custos $\times5$),
+pelo critério U1--U3 (Tabela~\ref{tab:maior}). A degradação aparece com 10 controles (14 qubits).
+\item[Q20. Qual foi o principal fator limitante?] A queda de $\Popt$ causada pela codificação por penalidade: as
+diferenças de valor entre bons portfólios valem $10^{-4}$--$10^{-6}$ da escala do Hamiltoniano, e o circuito praticamente só distingue a
+factibilidade. Em hardware, somam-se o crescimento quadrático de interações $ZZ$/CX e o ruído de portas de dois qubits.
+\item[Q21. Qual seria o benefício operacional ou quantitativo no contexto do ODS?] Com o mesmo custo da implantação na
+ordem numérica, $+4{,}8\%$ de valor de segurança e $+10{,}3$ p.p. de cobertura ponderada de táticas (de 55,9\% para
+66,2\%), atingindo o nível mínimo de proteção e cobrindo as táticas de coleta e exfiltração de dados; $+38{,}6\%$ de
+valor em relação a um portfólio factível escolhido ao acaso (Tabela~\ref{tab:ods}).
+\item[Q22. Os resultados permitem afirmar vantagem quântica? Justifique.] Não. (i) A programação dinâmica resolve a
+instância exatamente em 0,33 ms, e até uma heurística gulosa encontra o mesmo ótimo; (ii) $\Popt$ do QAOA é só 1,0--1,6
+vezes a da amostragem uniforme, e o ótimo é encontrado pela seleção clássica do melhor entre 2048 shots; (iii) recursos
+quânticos crescem quadraticamente e o ruído degrada a factibilidade; (iv) todas as execuções foram simuladas classicamente.
+Encontrar o ótimo não é, por si só, evidência de vantagem.
+\end{description}
+
+%==========================================================================
+\section{Experimentos complementares já realizados}
+\label{ap:extras}
+%==========================================================================
+O repositório contém dois estudos adicionais, documentados em \path{ANALISE_MELHORIAS.md} e
+\path{resultados_reducao/RELATORIO_REDUCAO.md}. Resumem-se aqui por apoiarem as conclusões.
+
+\paragraph{Variantes do QAOA (84 execuções, 7 controles na Figura~\ref{fig:evolucao}).}
+\begin{itemize}
+\item \textbf{Penalidade menor} ($\rho=\max R+0{,}05$) e \textbf{CVaR}~\cite{cvar} ($\alpha=0{,}2$): $\Popt$ ideal 0,98\% e 0,97\%,
+iguais ao baseline (0,98\%). Confirmam que o problema não é apenas o tamanho de $\rho$.
+\item \textbf{Reescala pelos coeficientes $h/J$:} piorou ($\Popt$ 0,75\%, $\Pfeas$ 57\%).
+\item \textbf{Warm start heurístico}~\cite{warm} (estado produto inclinado pela heurística valor/custo): $\Popt$ 1,74\%, mas
+$\Pfeas$ 68,7\%; boa parte do ganho vem da informação clássica inicial ($\Popt$ inicial 1,48\%).
+\item \textbf{Mixer factível de Grover}~\cite{hadfield,grover} (superposição apenas de portfólios dentro do orçamento, sem folga): $\Popt$ ideal
+4,28\% ($p=1$) a 5,86\% ($p=3$) e $\Pfeas=100\%$, com 7 qubits; porém 1298--3244 CX, e sob ruído $\Popt$ cai para
+0,7--0,9\% e $\Pfeas$ para $\approx$40\%. A preparação genérica de estado é exponencial e não escala.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/evolucao_7_controles.png}
+\caption{Comparação entre variantes para 7 controles (probabilidades ideais exatas, média $\pm$ desvio de 3 sementes).
+Comparação descritiva: os estudos usam orçamentos de avaliação diferentes.}
+\label{fig:evolucao}
+\end{figure}
+
+\paragraph{Redução de decisões (150 execuções, 10 cenários).} Um \textbf{presolve certificado} fixa variáveis cujo ramo
+contrário é provadamente pior (limites com aritmética racional), preservando todos os ótimos. Em 7 controles ele fixa
+CIS-7 em 0, reduz o circuito de 11 para 10 qubits e de $\approx$245 para $\approx$201 CX, elevando $\Popt$ ideal de
+0,96\% para 1,39\% e $\Pfeas$ de 79\% para 88\% (sob ruído: 62\% $\to$ 80\%). Em 21 das 30 execuções o presolve resolveu o
+problema inteiro sem circuito --- contribuição clássica. RQAOA~\cite{rqaoa}, uma adaptação de QIRO~\cite{qiro} e agrupamento por similaridade
+perderam o ótimo em várias instâncias (Figura~\ref{fig:reducao}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/sucesso_metodos.png}
+\caption{Execuções com ótimo verificado por método e instância (3 sementes cada).}
+\label{fig:reducao}
+\end{figure}
+
+%==========================================================================
+\section{Reprodução}
+%==========================================================================
+\begin{verbatim}
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-lock.txt
+python -m unittest discover -v      # 22 testes
+python projeto.py --ruido           # estudo principal
+python classico.py                  # programação dinâmica
+python melhorias.py --ruido
+python mixer_factivel.py --ruido
+python experimentos_reducao.py --ruido
+pip install pylatexenc              # desenho do circuito
+python relatorio/gerar_figuras.py   # figuras e métricas
+cd relatorio && pdflatex relatorio.tex
+\end{verbatim}
+
+%==========================================================================
+\begin{thebibliography}{99}
+\bibitem{sbseg} A. R. do Nascimento, J. A. M. Xexéo, R. C. G. Pinto, A. F. P. Santos.
+\newblock Otimização de investimentos em cibersegurança sob restrições orçamentárias.
+\newblock In: \emph{Anais do XXVI Simpósio Brasileiro de Cibersegurança (SBSeg)}, Armação dos Búzios, 2026.
+\bibitem{lanano} A. F. P. Santos, J. A. M. Xexéo, R. C. G. Pinto.
+\newblock Cybersecurity investment optimization under budget constraints: from QUBO formulation to quantum hardware.
+\newblock In: \emph{IEEE LANANO}, 2026.
+\bibitem{cis} Center for Internet Security.
+\newblock \emph{CIS Critical Security Controls, Version 8.1} (v8.1.2). Mar. 2025.
+\bibitem{attack} MITRE Corporation.
+\newblock MITRE ATT\&CK: Adversarial Tactics, Techniques, and Common Knowledge. \url{https://attack.mitre.org}.
+\bibitem{agenda2030} Organização das Nações Unidas.
+\newblock \emph{Transformando nosso mundo: a Agenda 2030 para o Desenvolvimento Sustentável}. 2015.
+\bibitem{farhi} E. Farhi, J. Goldstone, S. Gutmann.
+\newblock A quantum approximate optimization algorithm. arXiv:1411.4028, 2014.
+\bibitem{lucas} A. Lucas.
+\newblock Ising formulations of many NP problems. \emph{Frontiers in Physics}, 2:5, 2014.
+\bibitem{glover} F. Glover, G. Kochenberger, Y. Du.
+\newblock Quantum Bridge Analytics I: a tutorial on formulating and using QUBO models. \emph{4OR}, 17(4):335--371, 2019.
+\bibitem{powell} M. J. D. Powell.
+\newblock A direct search optimization method that models the objective and constraint functions by linear
+interpolation. In: \emph{Advances in Optimization and Numerical Analysis}, Springer, 1994, p.~51--67.
+\bibitem{qiskit} A. Javadi-Abhari \textit{et al.}
+\newblock Quantum computing with Qiskit. arXiv:2405.08810, 2024.
+\bibitem{gordon} L. A. Gordon, M. P. Loeb.
+\newblock The economics of information security investment. \emph{ACM Trans. Inf. Syst. Security}, 5(4):438--457, 2002.
+\bibitem{cvar} P. Kl. Barkoutsos \textit{et al.}
+\newblock Improving variational quantum optimization using CVaR. \emph{Quantum}, 4:256, 2020.
+\bibitem{warm} D. J. Egger, J. Mareček, S. Woerner.
+\newblock Warm-starting quantum optimization. \emph{Quantum}, 5:479, 2021.
+\bibitem{hadfield} S. Hadfield \textit{et al.}
+\newblock From the quantum approximate optimization algorithm to a quantum alternating operator ansatz.
+\emph{Algorithms}, 12(2):34, 2019.
+\bibitem{grover} A. Bärtschi, S. Eidenbenz.
+\newblock Grover mixers for QAOA: shifting complexity from mixer design to state preparation. In: \emph{IEEE QCE}, 2020.
+\bibitem{rqaoa} S. Bravyi, A. Kliesch, R. Koenig, E. Tang.
+\newblock Obstacles to variational quantum optimization from symmetry protection. \emph{Phys. Rev. Lett.}, 125:260505, 2020.
+\bibitem{qiro} J. R. Finžgar \textit{et al.}
+\newblock Quantum-informed recursive optimization algorithms. \emph{PRX Quantum}, 5:020327, 2024.
+\bibitem{fielder} A. Fielder, E. Panaousis, P. Malacaria, C. Hankin, F. Smeraldi.
+\newblock Decision support approaches for cyber security investment. \emph{Decision Support Systems}, 86:13--23, 2016.
+\bibitem{sawik} T. Sawik.
+\newblock A linear model for optimal cybersecurity investment in Industry 4.0 supply chains.
+\emph{Int. J. Production Research}, 60(4):1368--1385, 2022.
+\bibitem{unbalanced} J. A. Montañez-Barrera, D. Willsch, A. Maldonado-Romo, K. Michielsen.
+\newblock Unbalanced penalization: a new approach to encode inequality constraints of combinatorial problems for quantum
+optimization algorithms. \emph{Quantum Science and Technology}, 9(2):025022, 2024.
+\bibitem{guney} E. Guney, J. Ehrenthal, T. Hanne.
+\newblock Quantum approaches to the 0/1 multiknapsack problem: QUBO formulation, penalty parameter characterization and
+analysis. In: \emph{Proc. ICAART}, 2025, p.~815--823.
+\bibitem{giraldo} A. Giraldo-Osorio, A. Navarrete, D. Griol, J. A. Calvo-Manzano.
+\newblock Quantum computing for resource allocation in cloud-edge environments: a VQE and QAOA approach.
+\emph{IEEE Access}, 12:30030--30044, 2024.
+\end{thebibliography}
+
+\end{document}

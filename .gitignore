@@ -1,2 +1,7 @@
 .venv/
 __pycache__/
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
+relatorio/*.toc
+relatorio/relatorio_docx.tex
