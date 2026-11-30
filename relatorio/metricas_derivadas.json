@@ -1,0 +1,1973 @@
+{
+  "instancias": {
+    "3": {
+      "controles": 3,
+      "orcamento": 3,
+      "folga": 2,
+      "qubits": 5,
+      "rho": 2.770087433029345,
+      "escala": 133.96419678540855,
+      "termos_lineares": 5,
+      "interacoes_ZZ": 10,
+      "densidade_ZZ": 1.0,
+      "portfolios": 8,
+      "portfolios_factiveis": 4,
+      "estados_otimos_decisao": 4,
+      "estados_fundamentais_QUBO": 1,
+      "Popt_uniforme": 0.125,
+      "Pfeas_uniforme": 0.5,
+      "PGS_uniforme": 0.03125,
+      "PQUBO_uniforme": 0.125,
+      "valor_otimo": 0.6062791443431149,
+      "E_otima": -0.6062791443431149,
+      "controles_otimos": [
+        "CIS-1: Inventário de hardware"
+      ],
+      "custo_otimo": 2.0,
+      "h_min": -16.335473261298624,
+      "h_max": -5.54017486605869,
+      "J_min": 2.770087433029345,
+      "J_max": 8.310262299088034
+    },
+    "4": {
+      "controles": 4,
+      "orcamento": 4,
+      "folga": 3,
+      "qubits": 7,
+      "rho": 3.3431680479606953,
+      "escala": 562.6522320573968,
+      "termos_lineares": 7,
+      "interacoes_ZZ": 21,
+      "densidade_ZZ": 1.0,
+      "portfolios": 16,
+      "portfolios_factiveis": 6,
+      "estados_otimos_decisao": 8,
+      "estados_fundamentais_QUBO": 1,
+      "Popt_uniforme": 0.0625,
+      "Pfeas_uniforme": 0.375,
+      "PGS_uniforme": 0.0078125,
+      "PQUBO_uniforme": 0.046875,
+      "valor_otimo": 1.1999847592744652,
+      "E_otima": -1.1999847592744652,
+      "controles_otimos": [
+        "CIS-1: Inventário de hardware",
+        "CIS-2: Inventário de software"
+      ],
+      "custo_otimo": 4.0,
+      "h_min": -60.177024863292516,
+      "h_max": -15.044256215823129,
+      "J_min": 3.3431680479606953,
+      "J_max": 20.059008287764172
+    },
+    "5": {
+      "controles": 5,
+      "orcamento": 6,
+      "folga": 3,
+      "qubits": 8,
+      "rho": 3.945376260273687,
+      "escala": 884.7642823013059,
+      "termos_lineares": 8,
+      "interacoes_ZZ": 28,
+      "densidade_ZZ": 1.0,
+      "portfolios": 32,
+      "portfolios_factiveis": 14,
+      "estados_otimos_decisao": 8,
+      "estados_fundamentais_QUBO": 1,
+      "Popt_uniforme": 0.03125,
+      "Pfeas_uniforme": 0.4375,
+      "PGS_uniforme": 0.00390625,
+      "PQUBO_uniforme": 0.0546875,
+      "valor_otimo": 1.2084873566561067,
+      "E_otima": -1.2084873566561067,
+      "controles_otimos": [
+        "CIS-1: Inventário de hardware",
+        "CIS-7: Gestão de vulnerabilidades"
+      ],
+      "custo_otimo": 6.0,
+      "h_min": -71.0167726849264,
+      "h_max": -17.754193171231595,
+      "J_min": 3.945376260273687,
+      "J_max": 31.563010082189496
+    },
+    "6": {
+      "controles": 6,
+      "orcamento": 7,
+      "folga": 3,
+      "qubits": 9,
+      "rho": 4.506414915735872,
+      "escala": 1150.1358035126475,
+      "termos_lineares": 9,
+      "interacoes_ZZ": 36,
+      "densidade_ZZ": 1.0,
+      "portfolios": 64,
+      "portfolios_factiveis": 29,
+      "estados_otimos_decisao": 8,
+      "estados_fundamentais_QUBO": 1,
+      "Popt_uniforme": 0.015625,
+      "Pfeas_uniforme": 0.453125,
+      "PGS_uniforme": 0.001953125,
+      "PQUBO_uniforme": 0.056640625,
+      "valor_otimo": 1.7730653742058156,
+      "E_otima": -1.7730653742058156,
+      "controles_otimos": [
+        "CIS-1: Inventário de hardware",
+        "CIS-2: Inventário de software",
+        "CIS-5: Gestão de contas"
+      ],
+      "custo_otimo": 7.0,
+      "h_min": -81.1154684832457,
+      "h_max": -20.278867120811423,
+      "J_min": 4.506414915735872,
+      "J_max": 36.05131932588698
+    },
+    "7": {
+      "controles": 7,
+      "orcamento": 8,
+      "folga": 4,
+      "qubits": 11,
+      "rho": 5.162105824784869,
+      "escala": 3485.421431729787,
+      "termos_lineares": 11,
+      "interacoes_ZZ": 55,
+      "densidade_ZZ": 1.0,
+      "portfolios": 128,
+      "portfolios_factiveis": 51,
+      "estados_otimos_decisao": 16,
+      "estados_fundamentais_QUBO": 1,
+      "Popt_uniforme": 0.0078125,
+      "Pfeas_uniforme": 0.3984375,
+      "PGS_uniforme": 0.00048828125,
+      "PQUBO_uniforme": 0.02490234375,
+      "valor_otimo": 1.8556756683234625,
+      "E_otima": -1.8556756683234625,
+      "controles_otimos": [
+        "CIS-1: Inventário de hardware",
+        "CIS-2: Inventário de software",
+        "CIS-10: Defesa contra malware"
+      ],
+      "custo_otimo": 7.0,
+      "h_min": -371.67161938451056,
+      "h_max": -46.45895242306383,
+      "J_min": 5.162105824784869,
+      "J_max": 82.59369319655791
+    }
+  },
+  "execucoes": [
+    {
+      "controles": 3,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 42,
+      "Popt": 0.19921875,
+      "Pfeas": 0.7880859375,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.20414239881891846,
+      "Pfeas_exata": 0.803353273699376,
+      "PGS_exata": 0.06556106141465001,
+      "PQUBO_exata": 0.2811240968872872,
+      "PGS_shots": 0.0634765625,
+      "PQUBO_shots": 0.28466796875,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": -0.5701026737548797,
+      "portfolio_mais_frequente": [
+        "CIS-4: Configuração segura"
+      ],
+      "portfolio_mais_frequente_fracao": 0.208984375,
+      "portfolio_otimo_fracao": 0.19921875,
+      "iniciais": [
+        4.862909272689599,
+        1.378777282143998
+      ],
+      "finais": [
+        3.686463320000781,
+        2.7739473956947416
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 30.915030951332536,
+      "energia_final": 6.122633446192486,
+      "energia_esperada_ideal": 6.122633446192486,
+      "E_otima": -0.6062791443431149,
+      "E_melhor_medido": -0.6062791443431149,
+      "melhor_medido": "01001",
+      "mais_frequente": "00100",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.33394733199384063,
+      "execucao_s": 0.6706016120151617,
+      "logico": {
+        "qubits": 5,
+        "profundidade": 10,
+        "gates": 25,
+        "gates_2q": 10
+      },
+      "transpilado": {
+        "qubits": 5,
+        "profundidade": 55,
+        "gates": 88,
+        "gates_2q": 38
+      },
+      "termos_lineares": 5,
+      "interacoes_ZZ": 10,
+      "melhor_factivel_valor": 0.6062791443431149,
+      "valor_otimo": 0.6062791443431149
+    },
+    {
+      "controles": 3,
+      "p": 1,
+      "ambiente": "ruido_sintetico",
+      "seed": 42,
+      "Popt": 0.18994140625,
+      "Pfeas": 0.74365234375,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.20414239881891846,
+      "Pfeas_exata": 0.803353273699376,
+      "PGS_exata": 0.06556106141465001,
+      "PQUBO_exata": 0.2811240968872872,
+      "PGS_shots": 0.05615234375,
+      "PQUBO_shots": 0.23779296875,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": -0.5701026737548797,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.19091796875,
+      "portfolio_otimo_fracao": 0.18994140625,
+      "iniciais": [
+        4.862909272689599,
+        1.378777282143998
+      ],
+      "finais": [
+        3.686463320000781,
+        2.7739473956947416
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 30.915030951332536,
+      "energia_final": 6.122633446192486,
+      "energia_esperada_ideal": 6.122633446192486,
+      "E_otima": -0.6062791443431149,
+      "E_melhor_medido": -0.6062791443431149,
+      "melhor_medido": "01001",
+      "mais_frequente": "00100",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.3308044990117196,
+      "execucao_s": 0.8794091309828218,
+      "logico": {
+        "qubits": 5,
+        "profundidade": 10,
+        "gates": 25,
+        "gates_2q": 10
+      },
+      "transpilado": {
+        "qubits": 5,
+        "profundidade": 55,
+        "gates": 88,
+        "gates_2q": 38
+      },
+      "termos_lineares": 5,
+      "interacoes_ZZ": 10,
+      "melhor_factivel_valor": 0.6062791443431149,
+      "valor_otimo": 0.6062791443431149
+    },
+    {
+      "controles": 3,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 43,
+      "Popt": 0.19775390625,
+      "Pfeas": 0.7998046875,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.203424943419225,
+      "Pfeas_exata": 0.7952883900245717,
+      "PGS_exata": 0.06374547670561806,
+      "PQUBO_exata": 0.27042985992593016,
+      "PGS_shots": 0.060546875,
+      "PQUBO_shots": 0.27001953125,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": -0.5701026737548797,
+      "portfolio_mais_frequente": [
+        "CIS-2: Inventário de software"
+      ],
+      "portfolio_mais_frequente_fracao": 0.2080078125,
+      "portfolio_otimo_fracao": 0.19775390625,
+      "iniciais": [
+        0.12584960595695643,
+        2.63646408401677
+      ],
+      "finais": [
+        3.316228517717472,
+        2.7644801772690477
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 23.84979494313861,
+      "energia_final": 6.033265843858874,
+      "energia_esperada_ideal": 6.033265843858874,
+      "E_otima": -0.6062791443431149,
+      "E_melhor_medido": -0.6062791443431149,
+      "melhor_medido": "01001",
+      "mais_frequente": "00100",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.32965050399070606,
+      "execucao_s": 0.6136164339841343,
+      "logico": {
+        "qubits": 5,
+        "profundidade": 10,
+        "gates": 25,
+        "gates_2q": 10
+      },
+      "transpilado": {
+        "qubits": 5,
+        "profundidade": 53,
+        "gates": 84,
+        "gates_2q": 34
+      },
+      "termos_lineares": 5,
+      "interacoes_ZZ": 10,
+      "melhor_factivel_valor": 0.6062791443431149,
+      "valor_otimo": 0.6062791443431149
+    },
+    {
+      "controles": 3,
+      "p": 1,
+      "ambiente": "ruido_sintetico",
+      "seed": 43,
+      "Popt": 0.19384765625,
+      "Pfeas": 0.72998046875,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.203424943419225,
+      "Pfeas_exata": 0.7952883900245717,
+      "PGS_exata": 0.06374547670561806,
+      "PQUBO_exata": 0.27042985992593016,
+      "PGS_shots": 0.05029296875,
+      "PQUBO_shots": 0.21337890625,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": -0.5701026737548797,
+      "portfolio_mais_frequente": [
+        "CIS-1: Inventário de hardware"
+      ],
+      "portfolio_mais_frequente_fracao": 0.19384765625,
+      "portfolio_otimo_fracao": 0.19384765625,
+      "iniciais": [
+        0.12584960595695643,
+        2.63646408401677
+      ],
+      "finais": [
+        3.316228517717472,
+        2.7644801772690477
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 23.84979494313861,
+      "energia_final": 6.033265843858874,
+      "energia_esperada_ideal": 6.033265843858874,
+      "E_otima": -0.6062791443431149,
+      "E_melhor_medido": -0.6062791443431149,
+      "melhor_medido": "01001",
+      "mais_frequente": "10000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.32626675700885244,
+      "execucao_s": 0.7430962189973798,
+      "logico": {
+        "qubits": 5,
+        "profundidade": 10,
+        "gates": 25,
+        "gates_2q": 10
+      },
+      "transpilado": {
+        "qubits": 5,
+        "profundidade": 53,
+        "gates": 84,
+        "gates_2q": 34
+      },
+      "termos_lineares": 5,
+      "interacoes_ZZ": 10,
+      "melhor_factivel_valor": 0.6062791443431149,
+      "valor_otimo": 0.6062791443431149
+    },
+    {
+      "controles": 3,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 44,
+      "Popt": 0.21875,
+      "Pfeas": 0.79052734375,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.20375728334308013,
+      "Pfeas_exata": 0.797977382714447,
+      "PGS_exata": 0.06425085743775492,
+      "PQUBO_exata": 0.27333786900635704,
+      "PGS_shots": 0.07177734375,
+      "PQUBO_shots": 0.2568359375,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": -0.5701026737548797,
+      "portfolio_mais_frequente": [
+        "CIS-1: Inventário de hardware"
+      ],
+      "portfolio_mais_frequente_fracao": 0.21875,
+      "portfolio_otimo_fracao": 0.21875,
+      "iniciais": [
+        2.549532675129298,
+        3.044781171467667
+      ],
+      "finais": [
+        3.409195034529186,
+        2.7666400682205685
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 17.937639932027707,
+      "energia_final": 6.027021278201001,
+      "energia_esperada_ideal": 6.027021278201001,
+      "E_otima": -0.6062791443431149,
+      "E_melhor_medido": -0.6062791443431149,
+      "melhor_medido": "01001",
+      "mais_frequente": "01001",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.3283277000009548,
+      "execucao_s": 0.6580217459995765,
+      "logico": {
+        "qubits": 5,
+        "profundidade": 10,
+        "gates": 25,
+        "gates_2q": 10
+      },
+      "transpilado": {
+        "qubits": 5,
+        "profundidade": 53,
+        "gates": 84,
+        "gates_2q": 34
+      },
+      "termos_lineares": 5,
+      "interacoes_ZZ": 10,
+      "melhor_factivel_valor": 0.6062791443431149,
+      "valor_otimo": 0.6062791443431149
+    },
+    {
+      "controles": 3,
+      "p": 1,
+      "ambiente": "ruido_sintetico",
+      "seed": 44,
+      "Popt": 0.19482421875,
+      "Pfeas": 0.7333984375,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.20375728334308013,
+      "Pfeas_exata": 0.797977382714447,
+      "PGS_exata": 0.06425085743775492,
+      "PQUBO_exata": 0.27333786900635704,
+      "PGS_shots": 0.05126953125,
+      "PQUBO_shots": 0.21630859375,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": -0.5701026737548797,
+      "portfolio_mais_frequente": [
+        "CIS-1: Inventário de hardware"
+      ],
+      "portfolio_mais_frequente_fracao": 0.19482421875,
+      "portfolio_otimo_fracao": 0.19482421875,
+      "iniciais": [
+        2.549532675129298,
+        3.044781171467667
+      ],
+      "finais": [
+        3.409195034529186,
+        2.7666400682205685
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 17.937639932027707,
+      "energia_final": 6.027021278201001,
+      "energia_esperada_ideal": 6.027021278201001,
+      "E_otima": -0.6062791443431149,
+      "E_melhor_medido": -0.6062791443431149,
+      "melhor_medido": "01001",
+      "mais_frequente": "10000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.32919213900459,
+      "execucao_s": 0.7097105949942488,
+      "logico": {
+        "qubits": 5,
+        "profundidade": 10,
+        "gates": 25,
+        "gates_2q": 10
+      },
+      "transpilado": {
+        "qubits": 5,
+        "profundidade": 53,
+        "gates": 84,
+        "gates_2q": 34
+      },
+      "termos_lineares": 5,
+      "interacoes_ZZ": 10,
+      "melhor_factivel_valor": 0.6062791443431149,
+      "valor_otimo": 0.6062791443431149
+    },
+    {
+      "controles": 4,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 42,
+      "Popt": 0.0595703125,
+      "Pfeas": 0.74609375,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.06233499583905197,
+      "Pfeas_exata": 0.7480369841883584,
+      "PGS_exata": 0.022950777010299264,
+      "PQUBO_exata": 0.1585715964207471,
+      "PGS_shots": 0.01806640625,
+      "PQUBO_shots": 0.15625,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 0.0,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.20166015625,
+      "portfolio_otimo_fracao": 0.0595703125,
+      "iniciais": [
+        5.3947298351621535,
+        2.190846276941291
+      ],
+      "finais": [
+        5.181769949042081,
+        2.704935318520044
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 61.34560561643064,
+      "energia_final": 18.107703639885436,
+      "energia_esperada_ideal": 18.107703639885436,
+      "E_otima": -1.1999847592744652,
+      "E_melhor_medido": -1.1999847592744652,
+      "melhor_medido": "0000011",
+      "mais_frequente": "1000000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.35776075097965077,
+      "execucao_s": 0.6520577070186846,
+      "logico": {
+        "qubits": 7,
+        "profundidade": 14,
+        "gates": 42,
+        "gates_2q": 21
+      },
+      "transpilado": {
+        "qubits": 7,
+        "profundidade": 87,
+        "gates": 161,
+        "gates_2q": 84
+      },
+      "termos_lineares": 7,
+      "interacoes_ZZ": 21,
+      "melhor_factivel_valor": 1.1999847592744652,
+      "valor_otimo": 1.1999847592744652
+    },
+    {
+      "controles": 4,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 43,
+      "Popt": 0.0654296875,
+      "Pfeas": 0.734375,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.0643070175895784,
+      "Pfeas_exata": 0.736672185131976,
+      "PGS_exata": 0.02242479194169695,
+      "PQUBO_exata": 0.15251042001929252,
+      "PGS_shots": 0.02734375,
+      "PQUBO_shots": 0.154296875,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 0.0,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.1904296875,
+      "portfolio_otimo_fracao": 0.0654296875,
+      "iniciais": [
+        4.098517143286439,
+        0.13752423515278736
+      ],
+      "finais": [
+        4.779004620330633,
+        -0.4472631590136904
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 159.02604164197288,
+      "energia_final": 18.404209193245627,
+      "energia_esperada_ideal": 18.404209193245627,
+      "E_otima": -1.1999847592744652,
+      "E_melhor_medido": -1.1999847592744652,
+      "melhor_medido": "0000011",
+      "mais_frequente": "1000000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.3330451229994651,
+      "execucao_s": 0.6374993500066921,
+      "logico": {
+        "qubits": 7,
+        "profundidade": 14,
+        "gates": 42,
+        "gates_2q": 21
+      },
+      "transpilado": {
+        "qubits": 7,
+        "profundidade": 89,
+        "gates": 167,
+        "gates_2q": 90
+      },
+      "termos_lineares": 7,
+      "interacoes_ZZ": 21,
+      "melhor_factivel_valor": 1.1999847592744652,
+      "valor_otimo": 1.1999847592744652
+    },
+    {
+      "controles": 4,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 44,
+      "Popt": 0.07666015625,
+      "Pfeas": 0.7373046875,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.06471432904464665,
+      "Pfeas_exata": 0.7339262796515638,
+      "PGS_exata": 0.02231585647045488,
+      "PQUBO_exata": 0.15127295281242126,
+      "PGS_shots": 0.02734375,
+      "PQUBO_shots": 0.154296875,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 0.0,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.19287109375,
+      "portfolio_otimo_fracao": 0.07666015625,
+      "iniciais": [
+        2.549532675129298,
+        3.044781171467667
+      ],
+      "finais": [
+        4.712134866163055,
+        2.693458741136996
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 82.43700390695123,
+      "energia_final": 18.516689113847292,
+      "energia_esperada_ideal": 18.516689113847292,
+      "E_otima": -1.1999847592744652,
+      "E_melhor_medido": -1.1999847592744652,
+      "melhor_medido": "0000011",
+      "mais_frequente": "1000000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.33447358099510893,
+      "execucao_s": 0.6367106509860605,
+      "logico": {
+        "qubits": 7,
+        "profundidade": 14,
+        "gates": 42,
+        "gates_2q": 21
+      },
+      "transpilado": {
+        "qubits": 7,
+        "profundidade": 87,
+        "gates": 159,
+        "gates_2q": 82
+      },
+      "termos_lineares": 7,
+      "interacoes_ZZ": 21,
+      "melhor_factivel_valor": 1.1999847592744652,
+      "valor_otimo": 1.1999847592744652
+    },
+    {
+      "controles": 5,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 42,
+      "Popt": 0.037109375,
+      "Pfeas": 0.8037109375,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.04043553516104924,
+      "Pfeas_exata": 0.7876798620257883,
+      "PGS_exata": 0.012498315433482466,
+      "PQUBO_exata": 0.15687616899809712,
+      "PGS_shots": 0.01123046875,
+      "PQUBO_shots": 0.15771484375,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 3.3431680479606953,
+      "portfolio_mais_frequente": [
+        "CIS-4: Configuração segura"
+      ],
+      "portfolio_mais_frequente_fracao": 0.0791015625,
+      "portfolio_otimo_fracao": 0.037109375,
+      "iniciais": [
+        5.3947298351621535,
+        2.190846276941291
+      ],
+      "finais": [
+        5.416278241900793,
+        2.7561212808329603
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 117.50267129847434,
+      "energia_final": 25.39638605555812,
+      "energia_esperada_ideal": 25.39638605555812,
+      "E_otima": -1.2084873566561067,
+      "E_melhor_medido": -1.2084873566561067,
+      "melhor_medido": "00010001",
+      "mais_frequente": "00010010",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.34561980501166545,
+      "execucao_s": 0.7349336799816228,
+      "logico": {
+        "qubits": 8,
+        "profundidade": 16,
+        "gates": 52,
+        "gates_2q": 28
+      },
+      "transpilado": {
+        "qubits": 8,
+        "profundidade": 106,
+        "gates": 207,
+        "gates_2q": 115
+      },
+      "termos_lineares": 8,
+      "interacoes_ZZ": 28,
+      "melhor_factivel_valor": 1.2084873566561067,
+      "valor_otimo": 1.2084873566561067
+    },
+    {
+      "controles": 5,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 43,
+      "Popt": 0.04248046875,
+      "Pfeas": 0.765625,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.04044023439262302,
+      "Pfeas_exata": 0.7750340120028112,
+      "PGS_exata": 0.011710008511205296,
+      "PQUBO_exata": 0.14894410914660908,
+      "PGS_shots": 0.015625,
+      "PQUBO_shots": 0.1474609375,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 3.3431680479606953,
+      "portfolio_mais_frequente": [
+        "CIS-7: Gestão de vulnerabilidades"
+      ],
+      "portfolio_mais_frequente_fracao": 0.078125,
+      "portfolio_otimo_fracao": 0.04248046875,
+      "iniciais": [
+        4.098517143286439,
+        0.13752423515278736
+      ],
+      "finais": [
+        4.871732396325384,
+        -0.3984372974750885
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 214.86467360021032,
+      "energia_final": 26.46946086069802,
+      "energia_esperada_ideal": 26.46946086069802,
+      "E_otima": -1.2084873566561067,
+      "E_melhor_medido": -1.2084873566561067,
+      "melhor_medido": "00010001",
+      "mais_frequente": "00010100",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.34379209697362967,
+      "execucao_s": 0.6659933199989609,
+      "logico": {
+        "qubits": 8,
+        "profundidade": 16,
+        "gates": 52,
+        "gates_2q": 28
+      },
+      "transpilado": {
+        "qubits": 8,
+        "profundidade": 106,
+        "gates": 213,
+        "gates_2q": 121
+      },
+      "termos_lineares": 8,
+      "interacoes_ZZ": 28,
+      "melhor_factivel_valor": 1.2084873566561067,
+      "valor_otimo": 1.2084873566561067
+    },
+    {
+      "controles": 5,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 44,
+      "Popt": 0.04052734375,
+      "Pfeas": 0.771484375,
+      "Paceitavel": 0.0,
+      "Popt_exata": 0.04042620505554724,
+      "Pfeas_exata": 0.7710239783650634,
+      "PGS_exata": 0.011499851787503908,
+      "PQUBO_exata": 0.14676865010248744,
+      "PGS_shots": 0.013671875,
+      "PQUBO_shots": 0.15234375,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 3.3431680479606953,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.07470703125,
+      "portfolio_otimo_fracao": 0.04052734375,
+      "iniciais": [
+        2.549532675129298,
+        3.044781171467667
+      ],
+      "finais": [
+        4.734942509666491,
+        2.739668384183646
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 108.97734868978799,
+      "energia_final": 26.966709894335025,
+      "energia_esperada_ideal": 26.966709894335025,
+      "E_otima": -1.2084873566561067,
+      "E_melhor_medido": -1.2084873566561067,
+      "melhor_medido": "00010001",
+      "mais_frequente": "10001000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.34861235198331997,
+      "execucao_s": 0.6696418740029912,
+      "logico": {
+        "qubits": 8,
+        "profundidade": 16,
+        "gates": 52,
+        "gates_2q": 28
+      },
+      "transpilado": {
+        "qubits": 8,
+        "profundidade": 104,
+        "gates": 203,
+        "gates_2q": 111
+      },
+      "termos_lineares": 8,
+      "interacoes_ZZ": 28,
+      "melhor_factivel_valor": 1.2084873566561067,
+      "valor_otimo": 1.2084873566561067
+    },
+    {
+      "controles": 6,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 42,
+      "Popt": 0.0166015625,
+      "Pfeas": 0.80517578125,
+      "Paceitavel": 0.0302734375,
+      "Popt_exata": 0.016924627152098845,
+      "Pfeas_exata": 0.7988470520539133,
+      "PGS_exata": 0.0050714440747999965,
+      "PQUBO_exata": 0.15660327956039682,
+      "PGS_shots": 0.00390625,
+      "PQUBO_shots": 0.1650390625,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 3.9042067034228807,
+      "portfolio_mais_frequente": [
+        "CIS-4: Configuração segura"
+      ],
+      "portfolio_mais_frequente_fracao": 0.04833984375,
+      "portfolio_otimo_fracao": 0.0166015625,
+      "iniciais": [
+        5.3947298351621535,
+        2.190846276941291
+      ],
+      "finais": [
+        5.7064384768656256,
+        2.770026155662037
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 149.3519545739589,
+      "energia_final": 29.375207839828455,
+      "energia_esperada_ideal": 29.375207839828455,
+      "E_otima": -1.7730653742058156,
+      "E_melhor_medido": -1.7730653742058156,
+      "melhor_medido": "000001011",
+      "mais_frequente": "000010010",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.3598301169986371,
+      "execucao_s": 0.7463162370258942,
+      "logico": {
+        "qubits": 9,
+        "profundidade": 18,
+        "gates": 63,
+        "gates_2q": 36
+      },
+      "transpilado": {
+        "qubits": 9,
+        "profundidade": 131,
+        "gates": 273,
+        "gates_2q": 165
+      },
+      "termos_lineares": 9,
+      "interacoes_ZZ": 36,
+      "melhor_factivel_valor": 1.7730653742058156,
+      "valor_otimo": 1.7730653742058156
+    },
+    {
+      "controles": 6,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 43,
+      "Popt": 0.01318359375,
+      "Pfeas": 0.7900390625,
+      "Paceitavel": 0.029296875,
+      "Popt_exata": 0.017521870761098318,
+      "Pfeas_exata": 0.7828475135493234,
+      "PGS_exata": 0.004844396740966443,
+      "PQUBO_exata": 0.14800673572352654,
+      "PGS_shots": 0.00146484375,
+      "PQUBO_shots": 0.14501953125,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 3.9042067034228807,
+      "portfolio_mais_frequente": [
+        "CIS-4: Configuração segura"
+      ],
+      "portfolio_mais_frequente_fracao": 0.04345703125,
+      "portfolio_otimo_fracao": 0.01318359375,
+      "iniciais": [
+        4.098517143286439,
+        0.13752423515278736
+      ],
+      "finais": [
+        5.132597231948079,
+        -0.38181778569597535
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 250.0339623879969,
+      "energia_final": 31.40384105703183,
+      "energia_esperada_ideal": 31.40384105703183,
+      "E_otima": -1.7730653742058156,
+      "E_melhor_medido": -1.7730653742058156,
+      "melhor_medido": "000001011",
+      "mais_frequente": "000010100",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.3816899759985972,
+      "execucao_s": 0.7224950640229508,
+      "logico": {
+        "qubits": 9,
+        "profundidade": 18,
+        "gates": 63,
+        "gates_2q": 36
+      },
+      "transpilado": {
+        "qubits": 9,
+        "profundidade": 127,
+        "gates": 272,
+        "gates_2q": 164
+      },
+      "termos_lineares": 9,
+      "interacoes_ZZ": 36,
+      "melhor_factivel_valor": 1.7730653742058156,
+      "valor_otimo": 1.7730653742058156
+    },
+    {
+      "controles": 6,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 44,
+      "Popt": 0.01416015625,
+      "Pfeas": 0.7734375,
+      "Paceitavel": 0.03369140625,
+      "Popt_exata": 0.01761077235519587,
+      "Pfeas_exata": 0.7799239989923098,
+      "PGS_exata": 0.004805739371588031,
+      "PQUBO_exata": 0.14658825530537992,
+      "PGS_shots": 0.001953125,
+      "PQUBO_shots": 0.14013671875,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 3.9042067034228807,
+      "portfolio_mais_frequente": [
+        "CIS-5: Gestão de contas"
+      ],
+      "portfolio_mais_frequente_fracao": 0.041015625,
+      "portfolio_otimo_fracao": 0.01416015625,
+      "iniciais": [
+        2.549532675129298,
+        3.044781171467667
+      ],
+      "finais": [
+        5.0445342309112835,
+        2.758205818943172
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 129.5572525137177,
+      "energia_final": 31.85552014099396,
+      "energia_esperada_ideal": 31.85552014099396,
+      "E_otima": -1.7730653742058156,
+      "E_melhor_medido": -1.7730653742058156,
+      "melhor_medido": "000001011",
+      "mais_frequente": "110000000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.3703420049860142,
+      "execucao_s": 0.7298413990065455,
+      "logico": {
+        "qubits": 9,
+        "profundidade": 18,
+        "gates": 63,
+        "gates_2q": 36
+      },
+      "transpilado": {
+        "qubits": 9,
+        "profundidade": 113,
+        "gates": 246,
+        "gates_2q": 138
+      },
+      "termos_lineares": 9,
+      "interacoes_ZZ": 36,
+      "melhor_factivel_valor": 1.7730653742058156,
+      "valor_otimo": 1.7730653742058156
+    },
+    {
+      "controles": 7,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 42,
+      "Popt": 0.00830078125,
+      "Pfeas": 0.80078125,
+      "Paceitavel": 0.083984375,
+      "Popt_exata": 0.009529940297952304,
+      "Pfeas_exata": 0.7898458377734915,
+      "PGS_exata": 0.0017589345272492746,
+      "PQUBO_exata": 0.09968671970921814,
+      "PGS_shots": 0.00146484375,
+      "PQUBO_shots": 0.09033203125,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 0.0,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.0537109375,
+      "portfolio_otimo_fracao": 0.00830078125,
+      "iniciais": [
+        5.3947298351621535,
+        2.190846276941291
+      ],
+      "finais": [
+        6.663303731113592,
+        2.6547459624998573
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 247.25044311084395,
+      "energia_final": 90.97313899235394,
+      "energia_esperada_ideal": 90.97313899235394,
+      "E_otima": -1.8556756683234625,
+      "E_melhor_medido": -1.8556756683234625,
+      "melhor_medido": "00011000011",
+      "mais_frequente": "10000000000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.42247701800079085,
+      "execucao_s": 0.8455892660131212,
+      "logico": {
+        "qubits": 11,
+        "profundidade": 22,
+        "gates": 88,
+        "gates_2q": 55
+      },
+      "transpilado": {
+        "qubits": 11,
+        "profundidade": 160,
+        "gates": 404,
+        "gates_2q": 261
+      },
+      "termos_lineares": 11,
+      "interacoes_ZZ": 55,
+      "melhor_factivel_valor": 1.8556756683234625,
+      "valor_otimo": 1.8556756683234625
+    },
+    {
+      "controles": 7,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 43,
+      "Popt": 0.01318359375,
+      "Pfeas": 0.7861328125,
+      "Paceitavel": 0.09033203125,
+      "Popt_exata": 0.009796125018015862,
+      "Pfeas_exata": 0.7698799072378049,
+      "PGS_exata": 0.0017293506227443415,
+      "PQUBO_exata": 0.09649630763959031,
+      "PGS_shots": 0.00244140625,
+      "PQUBO_shots": 0.09814453125,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 0.0,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.05419921875,
+      "portfolio_otimo_fracao": 0.01318359375,
+      "iniciais": [
+        4.098517143286439,
+        0.13752423515278736
+      ],
+      "finais": [
+        6.077697181904975,
+        -0.49638003931425984
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 832.7499253417812,
+      "energia_final": 93.85522192190066,
+      "energia_esperada_ideal": 93.85522192190066,
+      "E_otima": -1.8556756683234625,
+      "E_melhor_medido": -1.8556756683234625,
+      "melhor_medido": "00011000011",
+      "mais_frequente": "10000000010",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.41318937100004405,
+      "execucao_s": 0.7845474460045807,
+      "logico": {
+        "qubits": 11,
+        "profundidade": 22,
+        "gates": 88,
+        "gates_2q": 55
+      },
+      "transpilado": {
+        "qubits": 11,
+        "profundidade": 157,
+        "gates": 399,
+        "gates_2q": 256
+      },
+      "termos_lineares": 11,
+      "interacoes_ZZ": 55,
+      "melhor_factivel_valor": 1.8556756683234625,
+      "valor_otimo": 1.8556756683234625
+    },
+    {
+      "controles": 7,
+      "p": 1,
+      "ambiente": "ideal",
+      "seed": 44,
+      "Popt": 0.0087890625,
+      "Pfeas": 0.78173828125,
+      "Paceitavel": 0.08251953125,
+      "Popt_exata": 0.009796138642157032,
+      "Pfeas_exata": 0.7689999992120735,
+      "PGS_exata": 0.001727735404726718,
+      "PQUBO_exata": 0.09634607574623685,
+      "PGS_shots": 0.00146484375,
+      "PQUBO_shots": 0.0966796875,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 0.0,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.0546875,
+      "portfolio_otimo_fracao": 0.0087890625,
+      "iniciais": [
+        2.549532675129298,
+        3.044781171467667
+      ],
+      "finais": [
+        6.041577072248637,
+        2.6431415483924656
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 494.60080445040387,
+      "energia_final": 94.17104160961438,
+      "energia_esperada_ideal": 94.17104160961438,
+      "E_otima": -1.8556756683234625,
+      "E_melhor_medido": -1.8556756683234625,
+      "melhor_medido": "00011000011",
+      "mais_frequente": "00000100000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.4170611829904374,
+      "execucao_s": 0.8013628220069222,
+      "logico": {
+        "qubits": 11,
+        "profundidade": 22,
+        "gates": 88,
+        "gates_2q": 55
+      },
+      "transpilado": {
+        "qubits": 11,
+        "profundidade": 147,
+        "gates": 362,
+        "gates_2q": 219
+      },
+      "termos_lineares": 11,
+      "interacoes_ZZ": 55,
+      "melhor_factivel_valor": 1.8556756683234625,
+      "valor_otimo": 1.8556756683234625
+    },
+    {
+      "controles": 7,
+      "p": 2,
+      "ambiente": "ideal",
+      "seed": 42,
+      "Popt": 0.00439453125,
+      "Pfeas": 0.83984375,
+      "Paceitavel": 0.0634765625,
+      "Popt_exata": 0.008876588796022496,
+      "Pfeas_exata": 0.8364229339305933,
+      "PGS_exata": 0.0017603383379016754,
+      "PQUBO_exata": 0.10158309559160884,
+      "PGS_shots": 0.0009765625,
+      "PQUBO_shots": 0.10302734375,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 330.37477278623163,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.07861328125,
+      "portfolio_otimo_fracao": 0.00439453125,
+      "iniciais": [
+        0.5917337285168199,
+        6.13001602516006,
+        2.391190896128417,
+        2.4694938467072425
+      ],
+      "finais": [
+        0.960624793887861,
+        6.129885641711048,
+        3.8224219895690723,
+        2.57806959004145
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 134.49681730514354,
+      "energia_final": 81.56230044042724,
+      "energia_esperada_ideal": 81.56230044042724,
+      "E_otima": -1.8556756683234625,
+      "E_melhor_medido": -1.8556756683234625,
+      "melhor_medido": "00011000011",
+      "mais_frequente": "00010000000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.517953878006665,
+      "execucao_s": 0.9942546109959949,
+      "logico": {
+        "qubits": 11,
+        "profundidade": 35,
+        "gates": 165,
+        "gates_2q": 110
+      },
+      "transpilado": {
+        "qubits": 11,
+        "profundidade": 281,
+        "gates": 730,
+        "gates_2q": 477
+      },
+      "termos_lineares": 11,
+      "interacoes_ZZ": 55,
+      "melhor_factivel_valor": 1.8556756683234625,
+      "valor_otimo": 1.8556756683234625
+    },
+    {
+      "controles": 7,
+      "p": 2,
+      "ambiente": "ideal",
+      "seed": 43,
+      "Popt": 0.00732421875,
+      "Pfeas": 0.77392578125,
+      "Paceitavel": 0.078125,
+      "Popt_exata": 0.009642032642557932,
+      "Pfeas_exata": 0.7831896701741111,
+      "PGS_exata": 0.0017665397857117638,
+      "PQUBO_exata": 0.0995047841751421,
+      "PGS_shots": 0.0,
+      "PQUBO_shots": 0.10302734375,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 0.0,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.052734375,
+      "portfolio_otimo_fracao": 0.00732421875,
+      "iniciais": [
+        4.098517143286439,
+        0.2750484703055747,
+        0.06292480297847822,
+        2.63646408401677
+      ],
+      "finais": [
+        5.247229100837271,
+        1.4035039734305443,
+        -0.06635277592149774,
+        2.708594459656923
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 141.91589882998574,
+      "energia_final": 90.25586252162977,
+      "energia_esperada_ideal": 90.25586252162977,
+      "E_otima": -1.8556756683234625,
+      "E_melhor_medido": -1.8350506683234626,
+      "melhor_medido": "00001001001",
+      "mais_frequente": "00000010000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.5223121640156023,
+      "execucao_s": 0.9771480850176886,
+      "logico": {
+        "qubits": 11,
+        "profundidade": 35,
+        "gates": 165,
+        "gates_2q": 110
+      },
+      "transpilado": {
+        "qubits": 11,
+        "profundidade": 283,
+        "gates": 748,
+        "gates_2q": 495
+      },
+      "termos_lineares": 11,
+      "interacoes_ZZ": 55,
+      "melhor_factivel_valor": 1.8556756683234625,
+      "valor_otimo": 1.8556756683234625
+    },
+    {
+      "controles": 7,
+      "p": 2,
+      "ambiente": "ideal",
+      "seed": 44,
+      "Popt": 0.0078125,
+      "Pfeas": 0.8271484375,
+      "Paceitavel": 0.06884765625,
+      "Popt_exata": 0.010061675777009005,
+      "Pfeas_exata": 0.8234790203161904,
+      "PGS_exata": 0.0021576062799646776,
+      "PQUBO_exata": 0.11294349539717315,
+      "PGS_shots": 0.00341796875,
+      "PQUBO_shots": 0.123046875,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 330.37477278623163,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.06591796875,
+      "portfolio_otimo_fracao": 0.0078125,
+      "iniciais": [
+        0.7701018095498474,
+        1.6217722790032334,
+        1.274766337564649,
+        3.044781171467667
+      ],
+      "finais": [
+        -2.219969572171256,
+        4.647900490776618,
+        4.487224229305044,
+        2.6034215449508866
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 598.8710837660453,
+      "energia_final": 63.728333025541524,
+      "energia_esperada_ideal": 63.72833302554153,
+      "E_otima": -1.8556756683234625,
+      "E_melhor_medido": -1.8556756683234625,
+      "melhor_medido": "00011000011",
+      "mais_frequente": "00000000010",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.5226909499906469,
+      "execucao_s": 1.0310741419962142,
+      "logico": {
+        "qubits": 11,
+        "profundidade": 35,
+        "gates": 165,
+        "gates_2q": 110
+      },
+      "transpilado": {
+        "qubits": 11,
+        "profundidade": 273,
+        "gates": 730,
+        "gates_2q": 477
+      },
+      "termos_lineares": 11,
+      "interacoes_ZZ": 55,
+      "melhor_factivel_valor": 1.8556756683234625,
+      "valor_otimo": 1.8556756683234625
+    },
+    {
+      "controles": 7,
+      "p": 3,
+      "ambiente": "ideal",
+      "seed": 42,
+      "Popt": 0.01318359375,
+      "Pfeas": 0.83349609375,
+      "Paceitavel": 0.10009765625,
+      "Popt_exata": 0.010866595350326965,
+      "Pfeas_exata": 0.824108727238849,
+      "PGS_exata": 0.002431606359094133,
+      "PQUBO_exata": 0.12203337158637595,
+      "PGS_shots": 0.0029296875,
+      "PQUBO_shots": 0.1376953125,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 330.37477278623163,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.052734375,
+      "portfolio_otimo_fracao": 0.01318359375,
+      "iniciais": [
+        4.862909272689599,
+        2.757554564287996,
+        5.3947298351621535,
+        2.190846276941291,
+        0.29586686425840997,
+        3.06500801258003
+      ],
+      "finais": [
+        5.723783874532388,
+        2.828233265152944,
+        6.502649835879579,
+        2.314989819592774,
+        0.11730845112439743,
+        2.7521360902570278
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 196.1040232556781,
+      "energia_final": 66.80783821672692,
+      "energia_esperada_ideal": 66.80783821672692,
+      "E_otima": -1.8556756683234625,
+      "E_melhor_medido": -1.8556756683234625,
+      "melhor_medido": "00011000011",
+      "mais_frequente": "00000000000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.6274584360071458,
+      "execucao_s": 1.1751816859759856,
+      "logico": {
+        "qubits": 11,
+        "profundidade": 48,
+        "gates": 242,
+        "gates_2q": 165
+      },
+      "transpilado": {
+        "qubits": 11,
+        "profundidade": 398,
+        "gates": 1106,
+        "gates_2q": 743
+      },
+      "termos_lineares": 11,
+      "interacoes_ZZ": 55,
+      "melhor_factivel_valor": 1.8556756683234625,
+      "valor_otimo": 1.8556756683234625
+    },
+    {
+      "controles": 7,
+      "p": 3,
+      "ambiente": "ideal",
+      "seed": 43,
+      "Popt": 0.0107421875,
+      "Pfeas": 0.82080078125,
+      "Paceitavel": 0.078125,
+      "Popt_exata": 0.009629150233093178,
+      "Pfeas_exata": 0.8220393899070326,
+      "PGS_exata": 0.002016669956152829,
+      "PQUBO_exata": 0.11279108093728102,
+      "PGS_shots": 0.00244140625,
+      "PQUBO_shots": 0.10498046875,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 0.0,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.0654296875,
+      "portfolio_otimo_fracao": 0.0107421875,
+      "iniciais": [
+        4.723650156341887,
+        1.6568269408140217,
+        2.63879903166925,
+        1.4169568919410986,
+        3.0012092639486645,
+        2.8019917316299208
+      ],
+      "finais": [
+        4.562376823077578,
+        3.0723580609899326,
+        3.8258869133110145,
+        2.6401048672366723,
+        3.2806229030165412,
+        2.845150498556756
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 664.7204781215659,
+      "energia_final": 60.86449620042793,
+      "energia_esperada_ideal": 60.864496200427936,
+      "E_otima": -1.8556756683234625,
+      "E_melhor_medido": -1.8556756683234625,
+      "melhor_medido": "00011000011",
+      "mais_frequente": "10000000000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.617387690988835,
+      "execucao_s": 1.1574096080148593,
+      "logico": {
+        "qubits": 11,
+        "profundidade": 48,
+        "gates": 242,
+        "gates_2q": 165
+      },
+      "transpilado": {
+        "qubits": 11,
+        "profundidade": 392,
+        "gates": 1102,
+        "gates_2q": 739
+      },
+      "termos_lineares": 11,
+      "interacoes_ZZ": 55,
+      "melhor_factivel_valor": 1.8556756683234625,
+      "valor_otimo": 1.8556756683234625
+    },
+    {
+      "controles": 7,
+      "p": 3,
+      "ambiente": "ideal",
+      "seed": 44,
+      "Popt": 0.009765625,
+      "Pfeas": 0.81201171875,
+      "Paceitavel": 0.087890625,
+      "Popt_exata": 0.01025391007943768,
+      "Pfeas_exata": 0.8030035515603613,
+      "PGS_exata": 0.0021028349677909646,
+      "PQUBO_exata": 0.11071943642623176,
+      "PGS_shots": 0.00146484375,
+      "PQUBO_shots": 0.1142578125,
+      "estado_mais_provavel_e_fundamental": false,
+      "energia_estado_mais_provavel": 330.37477278623163,
+      "portfolio_mais_frequente": [],
+      "portfolio_mais_frequente_fracao": 0.06298828125,
+      "portfolio_otimo_fracao": 0.009765625,
+      "iniciais": [
+        1.0244436515988316,
+        2.123477552128429,
+        4.258258048505741,
+        1.9368992240722454,
+        3.0000204376848147,
+        1.292453670854046
+      ],
+      "finais": [
+        2.336769095515425,
+        2.3982273765172444,
+        4.4148097431995605,
+        2.4006969700515506,
+        3.346335137538364,
+        2.6953604114580294
+      ],
+      "avaliacoes_total": 300,
+      "energia_inicial": 1070.82697470331,
+      "energia_final": 66.7628291577381,
+      "energia_esperada_ideal": 66.7628291577381,
+      "E_otima": -1.8556756683234625,
+      "E_melhor_medido": -1.8556756683234625,
+      "melhor_medido": "00011000011",
+      "mais_frequente": "00010000000",
+      "convergiu": [
+        false,
+        false
+      ],
+      "otimizacao_s": 0.6186553860025015,
+      "execucao_s": 1.1753538569901139,
+      "logico": {
+        "qubits": 11,
+        "profundidade": 48,
+        "gates": 242,
+        "gates_2q": 165
+      },
+      "transpilado": {
+        "qubits": 11,
+        "profundidade": 395,
+        "gates": 1066,
+        "gates_2q": 703
+      },
+      "termos_lineares": 11,
+      "interacoes_ZZ": 55,
+      "melhor_factivel_valor": 1.8556756683234625,
+      "valor_otimo": 1.8556756683234625
+    }
+  ],
+  "instancias_maiores": [
+    {
+      "instancia": "prefixo_7",
+      "seed": 42,
+      "controles": 7,
+      "orcamento": 8,
+      "qubits": 11,
+      "gates_2q": 261,
+      "Popt_exata": 0.00957063370861629,
+      "Pfeas_exata": 0.7895062663681582,
+      "Popt_shots": 0.0126953125,
+      "Pfeas_shots": 0.8017578125,
+      "P95_exata": 0.10636355730891973,
+      "Paceitavel": 0.07928554134079542,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 1.7744942319986876,
+      "ruido": {
+        "Popt": 0.0107421875,
+        "Pfeas": 0.6181640625,
+        "P95": 0.1171875,
+        "Paceitavel": 0.08935546875,
+        "Popt_shots": 0.0107421875,
+        "Pfeas_shots": 0.6181640625
+      }
+    },
+    {
+      "instancia": "prefixo_7",
+      "seed": 43,
+      "controles": 7,
+      "orcamento": 8,
+      "qubits": 11,
+      "gates_2q": 256,
+      "Popt_exata": 0.00957058731439528,
+      "Pfeas_exata": 0.7895079008373832,
+      "Popt_shots": 0.00927734375,
+      "Pfeas_shots": 0.79052734375,
+      "P95_exata": 0.10636291251472893,
+      "Paceitavel": 0.0792850459267216,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 1.4418482879991643,
+      "ruido": {
+        "Popt": 0.009765625,
+        "Pfeas": 0.6142578125,
+        "P95": 0.10986328125,
+        "Paceitavel": 0.0830078125,
+        "Popt_shots": 0.009765625,
+        "Pfeas_shots": 0.6142578125
+      }
+    },
+    {
+      "instancia": "prefixo_7",
+      "seed": 44,
+      "controles": 7,
+      "orcamento": 8,
+      "qubits": 11,
+      "gates_2q": 219,
+      "Popt_exata": 0.009570655737686026,
+      "Pfeas_exata": 0.7895045635009688,
+      "Popt_shots": 0.009765625,
+      "Pfeas_shots": 0.7822265625,
+      "P95_exata": 0.10636386275459694,
+      "Paceitavel": 0.07928579165842424,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 1.3537716679857112,
+      "ruido": {
+        "Popt": 0.01171875,
+        "Pfeas": 0.64013671875,
+        "P95": 0.109375,
+        "Paceitavel": 0.0849609375,
+        "Popt_shots": 0.01171875,
+        "Pfeas_shots": 0.64013671875
+      }
+    },
+    {
+      "instancia": "sintetico_8",
+      "seed": 42,
+      "controles": 8,
+      "orcamento": 4,
+      "qubits": 11,
+      "gates_2q": 261,
+      "Popt_exata": 0.00679836909893503,
+      "Pfeas_exata": 0.22377908359852,
+      "Popt_shots": 0.0078125,
+      "Pfeas_shots": 0.22802734375,
+      "P95_exata": 0.00679836909893503,
+      "Paceitavel": 0.15432522112742336,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 0.6308867569896393,
+      "ruido": null
+    },
+    {
+      "instancia": "sintetico_8",
+      "seed": 43,
+      "controles": 8,
+      "orcamento": 4,
+      "qubits": 11,
+      "gates_2q": 256,
+      "Popt_exata": 0.005972540896450759,
+      "Pfeas_exata": 0.7371992353046835,
+      "Popt_shots": 0.00732421875,
+      "Pfeas_shots": 0.73388671875,
+      "P95_exata": 0.005972540896450759,
+      "Paceitavel": 0.40485262694223084,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 0.5731526330055203,
+      "ruido": null
+    },
+    {
+      "instancia": "sintetico_8",
+      "seed": 44,
+      "controles": 8,
+      "orcamento": 4,
+      "qubits": 11,
+      "gates_2q": 219,
+      "Popt_exata": 0.005972608589057962,
+      "Pfeas_exata": 0.7371911829469523,
+      "Popt_shots": 0.00732421875,
+      "Pfeas_shots": 0.73046875,
+      "P95_exata": 0.005972608589057962,
+      "Paceitavel": 0.4048526325784646,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 0.39544232899788767,
+      "ruido": null
+    },
+    {
+      "instancia": "custos_mdc5",
+      "seed": 42,
+      "controles": 7,
+      "orcamento": 42,
+      "qubits": 13,
+      "gates_2q": 371,
+      "Popt_exata": 0.009950463408790796,
+      "Pfeas_exata": 0.8075853064128486,
+      "Popt_shots": 0.0126953125,
+      "Pfeas_shots": 0.8271484375,
+      "P95_exata": 0.11137910659894248,
+      "Paceitavel": 0.08270357715138987,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 0.6576582730049267,
+      "ruido": null
+    },
+    {
+      "instancia": "custos_mdc5",
+      "seed": 43,
+      "controles": 7,
+      "orcamento": 42,
+      "qubits": 13,
+      "gates_2q": 341,
+      "Popt_exata": 0.009949101489131291,
+      "Pfeas_exata": 0.8076346817882271,
+      "Popt_shots": 0.0087890625,
+      "Pfeas_shots": 0.81298828125,
+      "P95_exata": 0.11136042998068094,
+      "Paceitavel": 0.08268903376571962,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 0.5309348920127377,
+      "ruido": null
+    },
+    {
+      "instancia": "custos_mdc5",
+      "seed": 44,
+      "controles": 7,
+      "orcamento": 42,
+      "qubits": 13,
+      "gates_2q": 314,
+      "Popt_exata": 0.009949091775815697,
+      "Pfeas_exata": 0.8076341996056815,
+      "Popt_shots": 0.009765625,
+      "Pfeas_shots": 0.80419921875,
+      "P95_exata": 0.11136024253235992,
+      "Paceitavel": 0.082688912198759,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 0.7468765530211385,
+      "ruido": null
+    },
+    {
+      "instancia": "todos_cabem",
+      "seed": 42,
+      "controles": 7,
+      "orcamento": 19,
+      "qubits": 12,
+      "gates_2q": 318,
+      "Popt_exata": 0.015221190515401948,
+      "Pfeas_exata": 1.0000000000000009,
+      "Popt_shots": 0.01611328125,
+      "Pfeas_shots": 1.0,
+      "P95_exata": 0.015221190515401948,
+      "Paceitavel": 0.5131125392062691,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 0.7844055010064039,
+      "ruido": null
+    },
+    {
+      "instancia": "todos_cabem",
+      "seed": 43,
+      "controles": 7,
+      "orcamento": 19,
+      "qubits": 12,
+      "gates_2q": 280,
+      "Popt_exata": 0.0030672974403398445,
+      "Pfeas_exata": 0.9999999999999996,
+      "Popt_shots": 0.00244140625,
+      "Pfeas_shots": 1.0,
+      "P95_exata": 0.0030672974403398445,
+      "Paceitavel": 0.45948256333121507,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 0.6160181509912945,
+      "ruido": null
+    },
+    {
+      "instancia": "todos_cabem",
+      "seed": 44,
+      "controles": 7,
+      "orcamento": 19,
+      "qubits": 12,
+      "gates_2q": 260,
+      "Popt_exata": 0.0025175016753453835,
+      "Pfeas_exata": 1.0000000000000016,
+      "Popt_shots": 0.00146484375,
+      "Pfeas_shots": 1.0,
+      "P95_exata": 0.0025175016753453835,
+      "Paceitavel": 0.4153902346642089,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 0.8632537089870311,
+      "ruido": null
+    },
+    {
+      "instancia": "sintetico_10",
+      "seed": 42,
+      "controles": 10,
+      "orcamento": 10,
+      "qubits": 14,
+      "gates_2q": 443,
+      "Popt_exata": 0.0010321232755850522,
+      "Pfeas_exata": 0.7829721784696569,
+      "Popt_shots": 0.0,
+      "Pfeas_shots": 0.783203125,
+      "P95_exata": 0.005412996068416996,
+      "Paceitavel": 0.6264335606696285,
+      "otima_verificada": false,
+      "gap": 0.00044995109142181237,
+      "tempo_s": 1.5642895849887282,
+      "ruido": null
+    },
+    {
+      "instancia": "sintetico_10",
+      "seed": 43,
+      "controles": 10,
+      "orcamento": 10,
+      "qubits": 14,
+      "gates_2q": 443,
+      "Popt_exata": 0.0010321302845947866,
+      "Pfeas_exata": 0.7829704494981063,
+      "Popt_shots": 0.00048828125,
+      "Pfeas_shots": 0.7919921875,
+      "P95_exata": 0.0054130295247835575,
+      "Paceitavel": 0.6264340713230142,
+      "otima_verificada": true,
+      "gap": 0.0,
+      "tempo_s": 1.3832672340213321,
+      "ruido": null
+    },
+    {
+      "instancia": "sintetico_10",
+      "seed": 44,
+      "controles": 10,
+      "orcamento": 10,
+      "qubits": 14,
+      "gates_2q": 401,
+      "Popt_exata": 0.0010321381263932547,
+      "Pfeas_exata": 0.7829675880751288,
+      "Popt_shots": 0.0,
+      "Pfeas_shots": 0.783203125,
+      "P95_exata": 0.005413068169096153,
+      "Paceitavel": 0.6264333103124489,
+      "otima_verificada": false,
+      "gap": 0.00044995109142181237,
+      "tempo_s": 1.4639886730001308,
+      "ruido": null
+    }
+  ],
+  "ods": {
+    "cenarios": {
+      "Ordem numérica CIS (1, 2, 4, ...)": {
+        "controles": [
+          "CIS-1: Inventário de hardware",
+          "CIS-2: Inventário de software",
+          "CIS-4: Configuração segura"
+        ],
+        "custo": 7.0,
+        "valor": 1.770087433029345,
+        "cobertura": 0.5588235294117646,
+        "taticas_cobertas": 5,
+        "aceitavel": false,
+        "delta_valor_%": 4.835254671439646,
+        "delta_cobertura_pp": 10.294117647058831
+      },
+      "Maior valor individual primeiro": {
+        "controles": [
+          "CIS-10: Defesa contra malware",
+          "CIS-1: Inventário de hardware",
+          "CIS-2: Inventário de software"
+        ],
+        "custo": 7.0,
+        "valor": 1.8556756683234625,
+        "cobertura": 0.6617647058823529,
+        "taticas_cobertas": 6,
+        "aceitavel": true,
+        "delta_valor_%": 0.0,
+        "delta_cobertura_pp": 0.0
+      },
+      "Guloso valor/custo": {
+        "controles": [
+          "CIS-1: Inventário de hardware",
+          "CIS-2: Inventário de software",
+          "CIS-9: Proteção de e-mail e navegador"
+        ],
+        "custo": 6.0,
+        "valor": 1.7610234147366501,
+        "cobertura": 0.45588235294117635,
+        "taticas_cobertas": 4,
+        "aceitavel": false,
+        "delta_valor_%": 5.374843559417808,
+        "delta_cobertura_pp": 20.588235294117656
+      },
+      "Portfólio factível aleatório (média)": {
+        "controles": [],
+        "custo": 5.8431372549019605,
+        "valor": 1.3385002777821546,
+        "cobertura": 0.4769319492502883,
+        "taticas_cobertas": 4.098039215686274,
+        "aceitavel": 0.19607843137254902,
+        "delta_valor_%": 38.63842235417749,
+        "delta_cobertura_pp": 18.48327566320646
+      },
+      "Otimizado (DP = melhor amostra QAOA)": {
+        "controles": [
+          "CIS-1: Inventário de hardware",
+          "CIS-2: Inventário de software",
+          "CIS-10: Defesa contra malware"
+        ],
+        "custo": 7.0,
+        "valor": 1.8556756683234625,
+        "cobertura": 0.6617647058823529,
+        "taticas_cobertas": 6,
+        "aceitavel": true,
+        "delta_valor_%": 0.0,
+        "delta_cobertura_pp": 0.0
+      }
+    },
+    "portfolios_factiveis": 51,
+    "portfolios_aceitaveis": 10,
+    "rank_otimo_cobertura": 8,
+    "max_cobertura_factivel": 0.7941176470588235,
+    "valor_medio_amostra_factivel_QAOA": 1.0928065848452369
+  }
+}
